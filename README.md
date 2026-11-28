@@ -14,9 +14,11 @@ Everything lives in the `containers::` namespace and installs with
 The library is deliberately self-contained — it contains no framework runtime, no
 pipeline, no executor and no scheduling. Every component is usable on its own, so
 the whole surface (copies, detach, queues, blocking, wake-up) runs in unit tests,
-in CI, or on a machine with nothing else installed. Third-party dependencies
-(googletest for tests, Google Benchmark for benchmarks) are build-time only and
-never enter the installed package.
+in CI, or on a machine with nothing else installed. Third-party build dependencies
+(googletest for tests, Google Benchmark for benchmarks) never enter the installed
+package. The only bundled third-party code is the single-header {fmt} 12.2.1
+(`include/containers/3rdparty/fmt.hpp`, MIT, header-only), shipped for formatting
+without adding an external dependency.
 
 ## Features
 
@@ -113,8 +115,8 @@ ctest --test-dir build --output-on-failure
 ```
 
 First-party test and benchmark targets compile warnings-as-errors
-(`-Wall -Wextra -Werror` on GCC/Clang, `/W4 /WX` on MSVC); the exported header-only
-target itself stays free of these flags.
+(`-Wall -Wextra -Werror` on GCC/Clang, `/W4 /WX /utf-8` on MSVC); the exported
+header-only target itself stays free of these flags.
 
 The checked-in `examples/consumer/` project is a standalone downstream user: point it
 at an install prefix with `find_package(Containers CONFIG)` — exactly what the CI does
@@ -139,9 +141,10 @@ override.
 | `include/containers/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp` |
 | `include/containers/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
 | `include/containers/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
+| `include/containers/3rdparty/fmt.hpp` | Vendored {fmt} 12.2.1 as a single header-only file (`fmt.hpp`, MIT; MSVC needs `/utf-8`) |
 | `include/containers/Config.hpp` | `CS_NODISCARD` feature shim shared by the headers |
 | `include/containers/bench/PerfEval.hpp` | Threshold-based performance evaluation harness |
-| `tests/` | GoogleTest sources grouped by component (`message/`, `stdx/`, `collections/`, `concurrency/`, `bench/`) + `gtest_main.cpp` runner |
+| `tests/` | GoogleTest sources grouped by component (`message/`, `stdx/`, `collections/`, `concurrency/`, `bench/`, `3rdparty/`) + `gtest_main.cpp` runner |
 | `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`message/`, `stdx/`, `collections/`, `concurrency/`) |
 | `benchmarks/perf/` | `containers_perf_eval`: targets, verdicts and a Markdown report |
 | `examples/consumer/` | Standalone downstream project: `find_package(Containers CONFIG)` + install prefix |
@@ -163,7 +166,7 @@ Current suites: `MessageTest`, `MessageMetaTest`, `AnyTest`,
 `BytesMutTest`, `BitFlagsTest`, `NonZeroTest`, `SmallVecTest`,
 `AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `SharedStrTest`,
 `IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`,
-`MessageBytesTest`, `PerfEvalTest`. Test sources
+`MessageBytesTest`, `PerfEvalTest`, `FmtTest`. Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into
 `containers_tests`, so a new test file is picked up automatically.
 
@@ -218,7 +221,8 @@ googletest tree with `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<googletest-src>`.
 `lib/cmake/Containers/ContainersConfig.cmake` (which exports
 `Containers::containers`) and no third-party runtime dependency — the package is
 pure C++ headers, so a downstream `find_package(Containers CONFIG)` pulls nothing
-extra.
+extra. The vendored `containers/3rdparty/fmt.hpp` is installed like any other
+header and needs no link step.
 
 ## License
 

@@ -23,8 +23,10 @@
 框架的机器上验证。
 
 测试代码统一放在 `tests/` 下（按组件分组），`*Test.cpp` 后缀自动归入测试目标。
-第三方依赖只剩 googletest（单测）与 google benchmark（基准），都通过
-`cmake/3rdparty/*.cmake` 的 FetchContent 引入。
+构建期第三方依赖只剩 googletest（单测）与 google benchmark（基准），都通过
+`cmake/3rdparty/*.cmake` 的 FetchContent 引入；另在
+`include/containers/3rdparty/fmt.hpp` 内置了 {fmt} 12.2.1 单文件头（MIT，纯 header，
+无构建期依赖），随包安装。
 
 | 路径 | 作用 |
 | --- | --- |
@@ -32,7 +34,8 @@
 | `include/containers/stdx/` | Rust 风格基础类型 / std 扩展（Any、Optional、ViewPtr、StringView、Result、Unit、Cow、OnceCell、Cell、RefCell、BitFlags、NonZero、SharedStr、ScopedGuard） |
 | `include/containers/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
 | `include/containers/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread） |
-| `tests/` | 单测（按组件分组：message/stdx/collections/concurrency/bench，自动编译进 `containers_tests`） |
+| `include/containers/3rdparty/fmt.hpp` | 内置 {fmt} 12.2.1 单文件 header-only 版（MIT，核心 format API；MSVC 需 `/utf-8`） |
+| `tests/` | 单测（按组件分组：message/stdx/collections/concurrency/bench/3rdparty，自动编译进 `containers_tests`） |
 | `benchmarks/` | Google Benchmark（同样按组件分组）+ `benchmark_main.cpp`；`benchmarks/perf/` 是 perf-eval runner |
 | `benchmarks/perf/` | `containers_perf_eval`：目标阈值判定 + Markdown 报告 |
 | `examples/consumer/` | 独立下游工程：`find_package(Containers CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
@@ -97,7 +100,8 @@ cmake --build build --parallel 16
 
 `containers_tests`、`containers_benchmarks`、`containers_perf_eval` 这些 first-party 目标
 由 `cmake/Utils.cmake` 的 `containers_enable_warnings` 强制
-`-Wall -Wextra -Werror`（GCC/Clang）或 `/W4 /WX`（MSVC）；新增代码必须零警告。
+`-Wall -Wextra -Werror`（GCC/Clang）或 `/W4 /WX /utf-8`（MSVC；`/utf-8` 是内置
+`3rdparty/fmt.hpp` 的硬要求）；新增代码必须零警告。
 导出给下游的 header-only target 不带这些 flag，避免把警告策略强加给消费者。
 
 产物：`build/tests/containers_tests(.exe)`（单测）、

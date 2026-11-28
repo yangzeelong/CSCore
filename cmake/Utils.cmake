@@ -6,7 +6,9 @@
 # touched, so downstream users are not forced into /WX or -Werror.
 function(containers_enable_warnings TARGET)
     if(MSVC)
-        target_compile_options(${TARGET} PRIVATE /W4 /WX)
+        # /utf-8 is required by the vendored {fmt} single header
+        # (include/containers/3rdparty/fmt.hpp).
+        target_compile_options(${TARGET} PRIVATE /W4 /WX /utf-8)
     else()
         target_compile_options(${TARGET} PRIVATE -Wall -Wextra -Werror)
     endif()
