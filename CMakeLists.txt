@@ -38,14 +38,43 @@ endif()
 include("cmake/include.cmake")
 include("cmake/Utils.cmake")
 
-# The library is header-only: one INTERFACE target carries the include directory
-# and nothing else to build; tests and benchmarks link against it.
+# The library is header-only. Each functional group gets its own INTERFACE
+# target so downstream projects can depend on just the headers they use; the
+# `containers` target stays as the umbrella that links all of them.
 include(GNUInstallDirs)
 
+function(containers_add_component name)
+    add_library(containers_${name} INTERFACE)
+    add_library(Containers::${name} ALIAS containers_${name})
+    # EXPORT_NAME makes the installed target Containers::<name> instead of
+    # Containers::containers_<name>.
+    set_target_properties(containers_${name} PROPERTIES EXPORT_NAME ${name})
+    target_include_directories(containers_${name} INTERFACE
+        $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+    )
+endfunction()
+
+# Config.hpp is the shared feature shim, so it travels with stdx.
+containers_add_component(stdx)
+containers_add_component(collections)
+containers_add_component(concurrency)
+containers_add_component(cli)
+
+# Actual header dependencies: SlotMap uses Optional, the queues use Optional,
+# and the CLI parser uses Any/Result/Config.
+target_link_libraries(containers_collections INTERFACE containers_stdx)
+target_link_libraries(containers_concurrency INTERFACE containers_stdx)
+target_link_libraries(containers_cli INTERFACE containers_stdx)
+
+# Umbrella target: keeps Containers::containers working for existing consumers.
 add_library(containers INTERFACE)
-target_include_directories(containers INTERFACE
-    $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
+add_library(Containers::containers ALIAS containers)
+target_link_libraries(containers INTERFACE
+    containers_stdx
+    containers_collections
+    containers_concurrency
+    containers_cli
 )
 
 if(WITH_TESTING)
@@ -67,7 +96,13 @@ include(CMakePackageConfigHelpers)
 
 set(CONTAINERS_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/Containers)
 
-install(TARGETS containers EXPORT containersTargets)
+install(TARGETS
+    containers
+    containers_stdx
+    containers_collections
+    containers_concurrency
+    containers_cli
+    EXPORT containersTargets)
 
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/containers
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

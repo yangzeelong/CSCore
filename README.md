@@ -6,9 +6,8 @@
 
 **Containers** (friends call it **cs**) is a header-only C++14 library of
 Rust-inspired `std` extensions (`stdx/`), general-purpose containers
-(`collections/`), concurrency primitives (`concurrency/`), a copy-on-write
-message type (`message/`) and a command-line parser (`cli/`). Other C++14
-projects consume it as a package.
+(`collections/`), concurrency primitives (`concurrency/`) and a command-line
+parser (`cli/`). Other C++14 projects consume it as a package.
 Everything lives in the `containers::` namespace and installs with
 `find_package(Containers CONFIG)`.
 
@@ -21,21 +20,9 @@ never enter the installed package.
 
 ## Features
 
-The include tree mirrors the API groups — `message/`, `stdx/`, `collections/`,
-`concurrency/` — while the namespace stays flat (`containers::`) and every header
-is included individually.
-
-### `message/` — copy-on-write messages
-
-*   **Copy-On-Write message** — `containers::Message` holds any copy-constructible
-    payload behind one `shared_ptr`. Copying a `Message` clones only the control
-    block; the payload is deep-copied on the first mutable access (`Mut<T>()` /
-    `MutPtr<T>()`), so broadcasting one message to many consumers is cheap while
-    copies stay independent. It also carries per-stage timing metadata that is
-    itself copy-on-write.
-*   **Zero-copy Bytes payloads** — a `Message` can carry `containers::Bytes`;
-    copying the message is one ref-count bump and `Borrow<Bytes>()` never copies
-    the buffer (the `MessageBytesTest` suite pins this down).
+The include tree mirrors the API groups — `stdx/`, `collections/`,
+`concurrency/`, `cli/` — while the namespace stays flat (`containers::`) and every
+header is included individually.
 
 ### `stdx/` — Rust-inspired std extensions
 
@@ -151,16 +138,13 @@ override.
 
 | Path | Contents |
 | --- | --- |
-| `include/containers/message/` | `Message.hpp` — COW message + message metadata |
 | `include/containers/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp` |
 | `include/containers/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
 | `include/containers/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
 | `include/containers/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
 | `include/containers/Config.hpp` | `CS_NODISCARD` feature shim shared by the headers |
-| `include/containers/bench/PerfEval.hpp` | Threshold-based performance evaluation harness |
-| `tests/` | GoogleTest sources grouped by component (`message/`, `stdx/`, `collections/`, `concurrency/`, `cli/`, `bench/`) + `gtest_main.cpp` runner |
-| `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`message/`, `stdx/`, `collections/`, `concurrency/`) |
-| `benchmarks/perf/` | `containers_perf_eval`: targets, verdicts and a Markdown report |
+| `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`) + `gtest_main.cpp` runner |
+| `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`stdx/`, `collections/`, `concurrency/`) |
 | `examples/consumer/` | Standalone downstream project: `find_package(Containers CONFIG)` + install prefix |
 | `cmake/` | `include.cmake`, `Utils.cmake`, `Summary.cmake`, `3rdparty/*.cmake`, `ContainersConfig.cmake.in` |
 | `.github/workflows/ci.yml` | Linux (gcc, clang) and Windows (MSVC) build + test + install-consume + benchmark smoke; Linux sanitizer jobs (ASan+UBSan, TSan) |
@@ -168,66 +152,19 @@ override.
 ## Testing & Benchmarking
 
 ```bash
-ctest --test-dir build --output-on-failure                            # 3 tests: tests + benchmarks + perf smoke
+ctest --test-dir build --output-on-failure                            # 2 tests: unit tests + benchmarks
 ./build/benchmarks/containers_benchmarks --benchmark_min_time=0.05s   # standalone benchmark run
-./build/benchmarks/containers_perf_eval --rounds 15 --iterations 2000  # targets + report
 ```
 
-Current suites: `MessageTest`, `MessageMetaTest`, `AnyTest`,
-`OptionalThrowingTest`, `ConcurrentQueueTest`, `SpscQueueTest`, `MpscQueueTest`,
-`SpscMessageStress`, `ResultTest`, `UnitTest`, `ScopedGuardTest`, `CowTest`,
-`OnceCellTest`, `CellTest`, `RefCellTest`, `LazyTest`, `BytesTest`,
+Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
+`SpscQueueTest`, `MpscQueueTest`, `ResultTest`, `UnitTest`, `ScopedGuardTest`,
+`CowTest`, `OnceCellTest`, `CellTest`, `RefCellTest`, `LazyTest`, `BytesTest`,
 `BytesMutTest`, `BitFlagsTest`, `NonZeroTest`, `SmallVecTest`,
 `AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `SharedStrTest`,
 `IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`,
-`MessageBytesTest`, `CommandParserTest`, `CommandValueTest`, `CommandArgsTest`,
-`PerfEvalTest`. Test sources
+`CommandParserTest`, `CommandValueTest`, `CommandArgsTest`. Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into
 `containers_tests`, so a new test file is picked up automatically.
-
-Locally measured (Clang 19.1.5, Release, `--benchmark_min_time=0.05s`, 28 cores;
-treat as a baseline, not a contract):
-
-| Benchmark | 16 elems | 2048 elems |
-| --- | --- | --- |
-| `BM_MessageCopy` (shared copy: control block only) | 0.011 us | 0.011 us |
-| `BM_MessageConstruction` (copy payload into a Message) | 0.093 us | 0.135 us |
-| `BM_MessageCOWDetach` (copy + first `Mut`) | 0.074 us | 0.105 us |
-| `BM_MessageClone` (explicit deep copy) | 0.065 us | 0.093 us |
-| `BM_SpscQueueMessageTransfer` (push + waitAndPop, string payload) | 0.076 us | — |
-
-The takeaway is the same at every payload size: `BM_MessageCopy` stays at ~0.011 us
-while explicit deep copies (`Clone`, first `Mut`) grow with the payload.
-
-### Performance evaluation (`containers_perf_eval`)
-
-Google Benchmark answers "how fast is this case". The evaluation runner answers
-"does this build still meet its targets" and exits non-zero when a case misses:
-
-```bash
-./build/benchmarks/containers_perf_eval --rounds 15 --iterations 2000 --warmup 2 \\
-    --output perf_report.md
-```
-
-- Every case is measured over `--rounds` timed rounds of `--iterations` calls;
-  the Markdown report lists mean/median/p95/min/max/stddev/CV.
-- A target is either a **reference case in the same run** (for example
-  `0.737x vector_reserved_push`) or an **absolute ns/op limit**. Same-run
-  references are machine independent, so they are the checks CI can enforce;
-  absolute limits are budget checks for a known machine.
-- `--tolerance PCT` is the default allowed regression and each case can override
-  it. Exit code is `1` when a case misses its target; `--no-check` downgrades the
-  run to report-only. `--list` prints the registered cases.
-- `ctest` runs a short `--no-check` pass so the runner itself cannot rot.
-- The registered gates cover the newer components as well: `stringview_compare_1k`
-  (vs `std::string`), `bitset_count_64k` (vs `std::vector<bool>`),
-  `mpscqueue_push_pop_256` (vs `ConcurrentQueue`) and absolute budgets for
-  `cell_get_set` / `refcell_borrow_mut`.
-
-Adding a case is one call in `benchmarks/perf/PerfEvaluatorMain.cpp`:
-`evaluator.AddCase("name", body, {baselineNs, "reference", tolerancePercent})`.
-Bodies must have observable side effects, otherwise the optimizer is free to
-delete them (the framework never talks to the optimizer on your behalf).
 
 Offline builds can reuse a local google benchmark source tree with
 `-DFETCHCONTENT_SOURCE_DIR_GOOGLEBENCHMARK=<googlebenchmark-src>` and a local
@@ -237,10 +174,11 @@ googletest tree with `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<googletest-src>`.
 
 `cmake --install build --prefix <dir>` installs
 `include/containers/**/*.hpp` (headers keep their group sub-directories),
-`lib/cmake/Containers/ContainersConfig.cmake` (which exports
-`Containers::containers`) and no third-party runtime dependency — the package is
-pure C++ headers, so a downstream `find_package(Containers CONFIG)` pulls nothing
-extra.
+`lib/cmake/Containers/ContainersConfig.cmake` (which exports the umbrella
+`Containers::containers` plus the per-group targets `Containers::stdx`,
+`Containers::collections`, `Containers::concurrency` and `Containers::cli`) and
+no third-party runtime dependency — the package is pure C++ headers, so a
+downstream `find_package(Containers CONFIG)` pulls nothing extra.
 
 ## License
 

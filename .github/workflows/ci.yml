@@ -49,7 +49,7 @@ jobs:
         run: >-
           ./build/benchmarks/containers_benchmarks
           --benchmark_min_time=0.01s
-          --benchmark_filter=BM_SpscQueueMessageTransfer
+          --benchmark_filter=BM_BytesCopy
 
   sanitizers:
     name: sanitize-${{ matrix.name }}
@@ -63,7 +63,7 @@ jobs:
             test_filter: '*'
           - name: tsan
             flags: -fsanitize=thread
-            test_filter: 'ConcurrentQueueTest.*:SpscQueueTest.*:SpscMessageStress.*:MpscQueueTest.*:ThreadTest.*:ScopedThreadTest.*:AtomicSharedPtrTest.*'
+            test_filter: 'ConcurrentQueueTest.*:SpscQueueTest.*:MpscQueueTest.*:ThreadTest.*:ScopedThreadTest.*:AtomicSharedPtrTest.*'
 
     steps:
       - uses: actions/checkout@v4
@@ -129,4 +129,4 @@ jobs:
         run: >-
           ./build/benchmarks/containers_benchmarks.exe
           --benchmark_min_time=0.01s
-          --benchmark_filter=BM_SpscQueueMessageTransfer
+          --benchmark_filter=BM_BytesCopy

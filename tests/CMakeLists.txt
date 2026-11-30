@@ -7,6 +7,11 @@ endif()
 
 add_executable(containers_tests gtest_main.cpp ${CUR_TEST_SOURCES})
 containers_enable_warnings(containers_tests)
-target_link_libraries(containers_tests PRIVATE containers GTest::gtest)
+target_link_libraries(containers_tests PRIVATE
+    containers_stdx
+    containers_collections
+    containers_concurrency
+    containers_cli
+    GTest::gtest)
 
 add_test(NAME containers_tests COMMAND containers_tests)
