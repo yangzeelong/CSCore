@@ -8,7 +8,7 @@
 
 **Containers（朋友们简称 cs）**：C++14 的**通用容器库 + std 扩展**，纯 header-only
 对外分发，供其他 C++14 项目按需引用（`find_package(Containers CONFIG)`）。头文件按
-类别放在子目录，组件覆盖四组：
+类别放在子目录，组件覆盖五组：
 
 - `message/`：**Copy-On-Write 消息容器**（`containers::Message`，共享指针深拷贝语义）。
 - `stdx/`：Rust 风格的基础类型与 std 扩展——`Any`、`Optional`、`ViewPtr`、`StringView`、
@@ -17,6 +17,9 @@
 - `concurrency/`：并发原语——阻塞式并发队列 `ConcurrentQueue`、无锁单生产者单消费者
   环形队列 `SpscQueue`、无锁多生产者单消费者队列 `MpscQueue`、`AtomicSharedPtr`、
   `Thread`/`ScopedThread`。
+- `cli/`：**命令行解析**——`CommandParser` / `CommandOption<T>` / `CommandFlag`，
+  同时提供 Python argparse 风格的 `addArgument` / `parseArgs` / `CommandArgs`；
+  值转换走 `CommandValue<T>` 特化（整数、浮点、bool、string、vector，以及自定义类型）。
 
 **它不依赖任何框架运行时**：没有 pipeline、没有消息执行、没有调度——每个组件都能
 独立使用，全部行为（拷贝、分离、进出队、阻塞、唤醒）可以在单测、CI、甚至没装任何
@@ -32,7 +35,8 @@
 | `include/containers/stdx/` | Rust 风格基础类型 / std 扩展（Any、Optional、ViewPtr、StringView、Result、Unit、Cow、OnceCell、Cell、RefCell、BitFlags、NonZero、SharedStr、ScopedGuard） |
 | `include/containers/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
 | `include/containers/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread） |
-| `tests/` | 单测（按组件分组：message/stdx/collections/concurrency/bench，自动编译进 `containers_tests`） |
+| `include/containers/cli/` | 命令行解析（CommandParser、CommandOption&lt;T&gt;、CommandFlag、CommandValue&lt;T&gt;） |
+| `tests/` | 单测（按组件分组：message/stdx/collections/concurrency/cli/bench，自动编译进 `containers_tests`） |
 | `benchmarks/` | Google Benchmark（同样按组件分组）+ `benchmark_main.cpp`；`benchmarks/perf/` 是 perf-eval runner |
 | `benchmarks/perf/` | `containers_perf_eval`：目标阈值判定 + Markdown 报告 |
 | `examples/consumer/` | 独立下游工程：`find_package(Containers CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
@@ -59,6 +63,7 @@
 | IndexMap | `include/containers/collections/IndexMap.hpp` |
 | SlotMap | `include/containers/collections/SlotMap.hpp` |
 | BitSet（动态位集） | `include/containers/collections/BitSet.hpp` |
+| 命令行解析 | `include/containers/cli/CommandParser.hpp` |
 | 性能评估框架 | `include/containers/bench/PerfEval.hpp` + `benchmarks/perf/PerfEvaluatorMain.cpp` |
 | 并发队列 / 无锁 SPSC 环形队列 | `include/containers/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
 | 无锁 MPSC 环形队列 | `include/containers/concurrency/MpscQueue.hpp` |
@@ -190,7 +195,8 @@ ctest --test-dir build --output-on-failure
   双线程压力用例）、`ResultTest`、`UnitTest`、`ScopedGuardTest`、`CowTest`、
   `OnceCellTest`、`CellTest`、`RefCellTest`、`LazyTest`、`BytesTest`、`BytesMutTest`、`BitFlagsTest`、
   `NonZeroTest`、`SmallVecTest`、`AtomicSharedPtrTest`、`ThreadTest`、`ScopedThreadTest`、`SharedStrTest`、
-  `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、`MessageBytesTest`、`PerfEvalTest`。
+  `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、`MessageBytesTest`、
+  `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`PerfEvalTest`。
 - 改头（解析、COW、队列、唤醒）**必须**跑测试；不要为了变绿去改测试语义，
   要么修实现，要么先说明测试断言本身错了。
 - 性能评估框架（`containers_perf_eval`）：`include/containers/bench/PerfEval.hpp`
