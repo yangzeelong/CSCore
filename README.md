@@ -134,6 +134,31 @@ cmake --build consumer-build
 Release (matching the shipped package); pass `-DCMAKE_BUILD_TYPE=Debug` etc. to
 override.
 
+## CMake Targets
+
+The library is header-only, so every target is an `INTERFACE` target. Depend on
+the narrowest group you need, or on the umbrella target:
+
+| Target | Headers | Depends on |
+| --- | --- | --- |
+| `Containers::stdx` | `Config.hpp`, `stdx/*.hpp` | — |
+| `Containers::collections` | `collections/*.hpp` | `Containers::stdx` |
+| `Containers::concurrency` | `concurrency/*.hpp` | `Containers::stdx` |
+| `Containers::cli` | `cli/*.hpp` | `Containers::stdx` |
+| `Containers::containers` | all of the above (umbrella) | the four group targets |
+
+```cmake
+find_package(Containers CONFIG REQUIRED)
+
+target_link_libraries(app PRIVATE Containers::stdx)        # only stdx
+target_link_libraries(app PRIVATE Containers::containers)  # everything
+```
+
+The in-tree build uses the same split: `containers_tests` and
+`containers_benchmarks` link the four group targets directly, so a broken
+include path or a missing dependency fails the build instead of hiding behind
+the umbrella.
+
 ## Repository Layout
 
 | Path | Contents |
@@ -173,12 +198,12 @@ googletest tree with `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<googletest-src>`.
 ## Package
 
 `cmake --install build --prefix <dir>` installs
-`include/containers/**/*.hpp` (headers keep their group sub-directories),
-`lib/cmake/Containers/ContainersConfig.cmake` (which exports the umbrella
-`Containers::containers` plus the per-group targets `Containers::stdx`,
-`Containers::collections`, `Containers::concurrency` and `Containers::cli`) and
-no third-party runtime dependency — the package is pure C++ headers, so a
-downstream `find_package(Containers CONFIG)` pulls nothing extra.
+`include/containers/**/*.hpp` (headers keep their group sub-directories) and
+`lib/cmake/Containers/ContainersConfig.cmake`, which exports the umbrella
+`Containers::containers` plus the per-group targets listed in
+[CMake Targets](#cmake-targets). There is no third-party runtime dependency —
+the package is pure C++ headers, so a downstream `find_package(Containers CONFIG)`
+pulls nothing extra.
 
 ## License
 

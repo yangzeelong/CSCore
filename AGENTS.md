@@ -63,7 +63,7 @@
 | 并发队列 / 无锁 SPSC 环形队列 | `include/containers/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
 | 无锁 MPSC 环形队列 | `include/containers/concurrency/MpscQueue.hpp` |
 | Thread / ScopedThread（RAII 线程） | `include/containers/concurrency/Thread.hpp` |
-| 发布规则（包导出） | `cmake/ContainersConfig.cmake.in` + 根 `CMakeLists.txt` 末尾 install 部分 |
+| 发布规则（包导出 / target 拆分） | 根 `CMakeLists.txt` 的 `containers_add_component` 与 install 部分 + `cmake/ContainersConfig.cmake.in` |
 | 单测 | `tests/**/*Test.cpp`（按组件分组，任何 `*Test.cpp` 都会被自动编译进 `containers_tests`） |
 | 基准 | `benchmarks/**/Benchmark*.cpp` |
 
@@ -102,6 +102,29 @@ cmake --build build --parallel 16
 `build/benchmarks/containers_benchmarks`（基准，联网或离线源码）。header-only 库本身没有
 产物；`examples/consumer` 是独立工程，永远不进入树内构建，只由 CI 在
 `cmake --install` 之后用 `find_package` 消费。
+
+### CMake target 拆分
+
+库是 header-only，所有 target 都是 `INTERFACE`。根 `CMakeLists.txt` 用
+`containers_add_component(<name>)` 生成构建树 target `containers_<name>`，并用
+`EXPORT_NAME` 让安装后导出为 `Containers::<name>`：
+
+| 构建树 target | 导出名 | 头文件 | 依赖 |
+| --- | --- | --- | --- |
+| `containers_stdx` | `Containers::stdx` | `Config.hpp` + `stdx/*.hpp` | — |
+| `containers_collections` | `Containers::collections` | `collections/*.hpp` | `stdx` |
+| `containers_concurrency` | `Containers::concurrency` | `concurrency/*.hpp` | `stdx` |
+| `containers_cli` | `Containers::cli` | `cli/*.hpp` | `stdx` |
+| `containers` | `Containers::containers` | 聚合 | 上面四个 |
+
+- `Config.hpp` 归 `stdx`；`collections`/`concurrency`/`cli` 都依赖 `stdx`（SlotMap、
+  队列用 `Optional`，CLI 用 `Any`/`Result`/`Config`）。
+- `containers_tests`、`containers_benchmarks` 直接链接四个功能 target，不链聚合
+  target——这样 include 路径或依赖漏了会在构建期暴露。
+- 新增组件时：`containers_add_component(<name>)` → 按真实 include 关系补
+  `target_link_libraries` → 加进 `install(TARGETS ...)` → 同步 README/AGENTS。
+- 头文件仍整树安装（`install(DIRECTORY include/containers ...)`），CMake 3.16 没有
+  `FILE_SET`，不按 target 拆头文件。
 
 ### 安装 / 包导出
 
