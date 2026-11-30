@@ -6,8 +6,9 @@
 
 **Containers** (friends call it **cs**) is a header-only C++14 library of
 Rust-inspired `std` extensions (`stdx/`), general-purpose containers
-(`collections/`), concurrency primitives (`concurrency/`) and a copy-on-write
-message type (`message/`). Other C++14 projects consume it as a package.
+(`collections/`), concurrency primitives (`concurrency/`), a copy-on-write
+message type (`message/`) and a command-line parser (`cli/`). Other C++14
+projects consume it as a package.
 Everything lives in the `containers::` namespace and installs with
 `find_package(Containers CONFIG)`.
 
@@ -104,6 +105,21 @@ is included individually.
     `ScopedThread` is the non-movable, non-detachable variant for structured
     concurrency, so a worker can never outlive its scope.
 
+### `cli/` — command-line parsing
+
+*   **Python-argparse-style parser** — `CommandParser` registers typed arguments
+    with `addArgument<int>("--port", "-p").defaultValue(8080).help("listen port")`
+    and flags with `addFlag("--verbose", "-v")`; `parseArgs()` accepts `argc/argv`
+    or a `std::vector<std::string>` and returns a namespace-like `CommandArgs`.
+    Read values with `args.get<int>("port")`, check `args.isSet("port")` /
+    `args.helpRequested()`, and render `usage()` / `help()`.
+*   **Template value conversion** — `CommandValue<T>` is the customization point:
+    built-in specializations cover integers (with range checks), floating point,
+    `bool`, `std::string` and `std::vector<T>` (comma-separated); specialize it to
+    parse your own type.
+*   **Supported syntax** — `--name value`, `--name=value`, `-n value`, `-nvalue`,
+    `-n=value`, combined short flags (`-vq`), `--` and an automatic `--help`.
+
 ## Quick Start
 
 ```bash
@@ -139,9 +155,10 @@ override.
 | `include/containers/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp` |
 | `include/containers/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
 | `include/containers/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
+| `include/containers/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
 | `include/containers/Config.hpp` | `CS_NODISCARD` feature shim shared by the headers |
 | `include/containers/bench/PerfEval.hpp` | Threshold-based performance evaluation harness |
-| `tests/` | GoogleTest sources grouped by component (`message/`, `stdx/`, `collections/`, `concurrency/`, `bench/`) + `gtest_main.cpp` runner |
+| `tests/` | GoogleTest sources grouped by component (`message/`, `stdx/`, `collections/`, `concurrency/`, `cli/`, `bench/`) + `gtest_main.cpp` runner |
 | `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`message/`, `stdx/`, `collections/`, `concurrency/`) |
 | `benchmarks/perf/` | `containers_perf_eval`: targets, verdicts and a Markdown report |
 | `examples/consumer/` | Standalone downstream project: `find_package(Containers CONFIG)` + install prefix |
@@ -163,7 +180,8 @@ Current suites: `MessageTest`, `MessageMetaTest`, `AnyTest`,
 `BytesMutTest`, `BitFlagsTest`, `NonZeroTest`, `SmallVecTest`,
 `AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `SharedStrTest`,
 `IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`,
-`MessageBytesTest`, `PerfEvalTest`. Test sources
+`MessageBytesTest`, `CommandParserTest`, `CommandValueTest`, `CommandArgsTest`,
+`PerfEvalTest`. Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into
 `containers_tests`, so a new test file is picked up automatically.
 
