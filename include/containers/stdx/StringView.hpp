@@ -7,6 +7,7 @@
 #include <functional>
 #include <ostream>
 #include <string>
+#include <type_traits>
 
 namespace containers {
 
@@ -28,7 +29,16 @@ public:
     constexpr StringView(const char* data, size_type size) noexcept
         : m_data(data), m_size(size) {}
 
-    StringView(const char* text)
+    // A forwarding reference (rather than a plain `const char*` overload) so
+    // that a `char[N]` argument is left to the array constructor below. MSVC
+    // otherwise picks the pointer overload and calls strlen on a possibly
+    // non-terminated array.
+    template <typename T,
+              typename std::enable_if<
+                  std::is_convertible<T, const char*>::value &&
+                      !std::is_array<typename std::remove_reference<T>::type>::value,
+                  int>::type = 0>
+    StringView(T&& text)
         : m_data(text), m_size(text == nullptr ? 0 : std::strlen(text)) {}
 
     StringView(const std::string& text) noexcept
