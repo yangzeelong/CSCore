@@ -19,22 +19,30 @@
 - `cli/`：**命令行解析**——`CommandParser` / `CommandOption<T>` / `CommandFlag`，
   同时提供 Python argparse 风格的 `addArgument` / `parseArgs` / `CommandArgs`；
   值转换走 `CommandValue<T>` 特化（整数、浮点、bool、string、vector，以及自定义类型）。
+- `config/`：**配置解析**——`ConfigParserFactory::create(ConfigType::Json/Yaml)`，jsoncpp /
+  yaml-cpp 双实现可同时编入；实现走 `IConfig` 接口 + `CS_CONFIG_REGISTER`
+  注册宏，下游可注册自定义实现（`ConfigParserFactory::create("toml")`）；`ConfigValue<T>` 特化，
+  支持嵌套路径、`get<T>(key, index)` 取数组元素、`CS_CONFIG_SERDE` 结构体解析
+  （字段默认必选，`CS_OPT` 标记可选）、环境变量优先、写回。
 
 **它不依赖任何框架运行时**：没有 pipeline、没有执行器、没有调度——每个组件都能
 独立使用，全部行为（拷贝、进出队、阻塞、唤醒）可以在单测、CI、甚至没装任何
 框架的机器上验证。
 
-测试代码统一放在 `tests/` 下（按组件分组），`*Test.cpp` 后缀自动归入测试目标。
-第三方依赖只剩 googletest（单测）与 google benchmark（基准），都通过
-`cmake/3rdparty/*.cmake` 的 FetchContent 引入。
+测试代码统一放在 `tests/` 下（按组件分组），`*Test.cpp` 后缀自动归入 `containers_tests`；
+`tests/config/` 例外，走独立的 `containers_config_tests_*` target（需要可选后端）。
+第三方依赖：googletest（单测）、google benchmark（基准），以及可选的 jsoncpp /
+yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchContent 引入。
 
 | 路径 | 作用 |
 | --- | --- |
 | `include/containers/stdx/` | Rust 风格基础类型 / std 扩展（Any、Optional、ViewPtr、StringView、Result、Unit、Cow、OnceCell、Cell、RefCell、BitFlags、NonZero、SharedStr、ScopedGuard） |
+| `include/containers/common/` | 通用工具（StringUtils：toLower/trim/IntegerParser；Env：getEnv；MacroExpand：CS_PASTE 最多 32 参数） |
 | `include/containers/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
 | `include/containers/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread） |
 | `include/containers/cli/` | 命令行解析（CommandParser、CommandOption&lt;T&gt;、CommandFlag、CommandValue&lt;T&gt;） |
-| `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli，自动编译进 `containers_tests`） |
+| `include/containers/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig） |
+| `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `containers_tests`；config 走独立 target `containers_config_tests_custom/json/yaml`） |
 | `benchmarks/` | Google Benchmark（同样按组件分组）+ `benchmark_main.cpp` |
 | `examples/consumer/` | 独立下游工程：`find_package(Containers CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
 | `cmake/` | `include.cmake`、`Utils.cmake`、`Summary.cmake`、`3rdparty/*.cmake`、`ContainersConfig.cmake.in` |
@@ -60,6 +68,7 @@
 | SlotMap | `include/containers/collections/SlotMap.hpp` |
 | BitSet（动态位集） | `include/containers/collections/BitSet.hpp` |
 | 命令行解析 | `include/containers/cli/CommandParser.hpp` |
+| 配置解析 | `include/containers/config/ConfigParserFactory.hpp`（对外入口）+ `IConfig.hpp`（配置接口）+ `ConfigRegistry.hpp`（注册表/宏）+ `ConfigSerde.hpp`（结构体注册宏）+ `ConfigTypes.hpp` / `ConfigValue.hpp` + `detail/ConfigParser.hpp`（内部 facade）/ `detail/KeyPath.hpp` / `detail/JsonConfig.hpp` / `detail/YamlConfig.hpp` |
 | 并发队列 / 无锁 SPSC 环形队列 | `include/containers/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
 | 无锁 MPSC 环形队列 | `include/containers/concurrency/MpscQueue.hpp` |
 | Thread / ScopedThread（RAII 线程） | `include/containers/concurrency/Thread.hpp` |
@@ -93,6 +102,11 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel 16
 ```
 
+`config/` 默认不参与构建；需要时加 `-DWITH_CONFIG=ON`，内置后端再选
+`-DWITH_CONFIG_JSONCPP=ON` 或 `-DWITH_CONFIG_YAMLCPP=ON`（只用自定义实现时
+两个都不选）。依赖通过 `cmake/3rdparty/jsoncpp.cmake` / `yamlcpp.cmake` 的
+FetchContent 拉取（jsoncpp 1.9.5 / yaml-cpp 0.8.0）。
+
 `containers_tests`、`containers_benchmarks` 这些 first-party 目标
 由 `cmake/Utils.cmake` 的 `containers_enable_warnings` 强制
 `-Wall -Wextra -Werror`（GCC/Clang）或 `/W4 /WX`（MSVC）；新增代码必须零警告。
@@ -112,14 +126,17 @@ cmake --build build --parallel 16
 | 构建树 target | 导出名 | 头文件 | 依赖 |
 | --- | --- | --- | --- |
 | `containers_stdx` | `Containers::stdx` | `Config.hpp` + `stdx/*.hpp` | — |
+| `containers_common` | `Containers::common` | `common/*.hpp` | — |
 | `containers_collections` | `Containers::collections` | `collections/*.hpp` | `stdx` |
 | `containers_concurrency` | `Containers::concurrency` | `concurrency/*.hpp` | `stdx` |
 | `containers_cli` | `Containers::cli` | `cli/*.hpp` | `stdx` |
-| `containers` | `Containers::containers` | 聚合 | 上面四个 |
+| `containers_config` | `Containers::config` | `config/*.hpp` | `stdx` + `common` + jsoncpp / yaml-cpp |
+| `containers` | `Containers::containers` | 聚合（不含 config） | 上面五个 |
 
-- `Config.hpp` 归 `stdx`；`collections`/`concurrency`/`cli` 都依赖 `stdx`（SlotMap、
-  队列用 `Optional`，CLI 用 `Any`/`Result`/`Config`）。
-- `containers_tests`、`containers_benchmarks` 直接链接四个功能 target，不链聚合
+- `Config.hpp` 归 `stdx`；`common` 是零依赖工具层；`collections`/`concurrency`/`cli`
+  都依赖 `stdx`（SlotMap、队列用 `Optional`，CLI 用 `Any`/`Result`/`Config`）；
+  `config` 依赖 `stdx` + `common`。
+- `containers_tests`、`containers_benchmarks` 直接链接功能 target，不链聚合
   target——这样 include 路径或依赖漏了会在构建期暴露。
 - 新增组件时：`containers_add_component(<name>)` → 按真实 include 关系补
   `target_link_libraries` → 加进 `install(TARGETS ...)` → 同步 README/AGENTS。
@@ -211,7 +228,8 @@ ctest --test-dir build --output-on-failure
   `OnceCellTest`、`CellTest`、`RefCellTest`、`LazyTest`、`BytesTest`、`BytesMutTest`、`BitFlagsTest`、
   `NonZeroTest`、`SmallVecTest`、`AtomicSharedPtrTest`、`ThreadTest`、`ScopedThreadTest`、`SharedStrTest`、
   `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、
-  `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`。
+  `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`ConfigParserTest`、
+  `ConfigValueTest`、`ConfigSerdeTest`。
 - 改头（解析、队列、唤醒）**必须**跑测试；不要为了变绿去改测试语义，
   要么修实现，要么先说明测试断言本身错了。
 - 基准冒烟（CI 同款）：
