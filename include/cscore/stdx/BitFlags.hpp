@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <type_traits>
 
-namespace cs {
+namespace cscore {
 
 // Rust's `bitflags`: a strong type over an enum's bit pattern, so flag sets are
 // not interchangeable with bare integers. Enum values are expected to be single
@@ -98,4 +98,4 @@ BitFlags<Enum> Flags(Enum first, Rest... rest) {
     return flags;
 }
 
-} // namespace cs
+} // namespace cscore

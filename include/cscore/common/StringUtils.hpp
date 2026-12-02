@@ -11,7 +11,7 @@
 #include <string>
 #include <type_traits>
 
-namespace cs {
+namespace cscore {
 namespace common {
 
 inline std::string toLower(std::string text) {
@@ -92,4 +92,4 @@ struct IntegerParser<T, false> {
 };
 
 } // namespace common
-} // namespace cs
+} // namespace cscore

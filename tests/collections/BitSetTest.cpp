@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <vector>
 
-using cs::BitSet;
+using cscore::BitSet;
 
 TEST(BitSetTest, DefaultIsEmpty) {
     BitSet bits;

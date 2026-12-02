@@ -7,7 +7,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace cs {
+namespace cscore {
 
 // Rust's `once_cell::sync::OnceCell` / `OnceLock`: a value initialized at most
 // once, thread-safely, through a factory. The factory runs under
@@ -112,4 +112,4 @@ private:
     mutable OnceCell<T> m_cell;
 };
 
-} // namespace cs
+} // namespace cscore

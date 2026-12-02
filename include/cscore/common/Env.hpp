@@ -5,7 +5,7 @@
 #include <cstdlib>
 #include <string>
 
-namespace cs {
+namespace cscore {
 namespace common {
 
 inline bool getEnv(const std::string& name, std::string& value) {
@@ -29,4 +29,4 @@ inline bool getEnv(const std::string& name, std::string& value) {
 }
 
 } // namespace common
-} // namespace cs
+} // namespace cscore

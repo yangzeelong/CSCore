@@ -21,11 +21,11 @@
 #include "cscore/stdx/Any.hpp"
 #include "cscore/stdx/Result.hpp"
 
-namespace cs {
+namespace cscore {
 
 // Command-line parsing for C++14, Python-argparse style:
 //
-//   cs::CommandParser parser("demo", "demo program");
+//   cscore::CommandParser parser("demo", "demo program");
 //   parser.addArgument<int>("--port", "-p").defaultValue(8080).help("listen port");
 //   parser.addArgument<std::string>("input").help("input file");
 //   parser.addFlag("--verbose", "-v").help("verbose output");
@@ -123,7 +123,7 @@ struct IntegerParser<T, false> {
 template <typename T, typename Enable = void>
 struct CommandValue {
     static_assert(!std::is_same<T, T>::value,
-                  "CommandValue<T> is not specialized; provide a cs::CommandValue<T> "
+                  "CommandValue<T> is not specialized; provide a cscore::CommandValue<T> "
                   "specialization");
 };
 
@@ -920,4 +920,4 @@ private:
     std::vector<RegisteredArgument> m_arguments;
 };
 
-} // namespace cs
+} // namespace cscore

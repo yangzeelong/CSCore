@@ -7,7 +7,7 @@
 
 #include "cscore/stdx/Optional.hpp"
 
-namespace cs {
+namespace cscore {
 
 // Rust's `std::num::NonZero*`: an integer that can never be zero, so callers
 // that need "a valid handle/id" can encode the invariant in the type.
@@ -50,4 +50,4 @@ using NonZeroI32 = NonZero<std::int32_t>;
 using NonZeroI64 = NonZero<std::int64_t>;
 using NonZeroSize = NonZero<std::size_t>;
 
-} // namespace cs
+} // namespace cscore

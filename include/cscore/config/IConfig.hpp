@@ -9,7 +9,7 @@
 
 #include "cscore/config/ConfigTypes.hpp"
 
-namespace cs {
+namespace cscore {
 namespace config {
 
 // Config interface. JsonConfig / YamlConfig implement it, and downstream
@@ -34,4 +34,4 @@ public:
 };
 
 } // namespace config
-} // namespace cs
+} // namespace cscore

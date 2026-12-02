@@ -14,7 +14,7 @@
 #include "cscore/config/ConfigTypes.hpp"
 #include "cscore/config/ConfigValue.hpp"
 
-namespace cs {
+namespace cscore {
 namespace config {
 
 class ConfigParserFactory;
@@ -220,4 +220,4 @@ private:
 };
 
 } // namespace config
-} // namespace cs
+} // namespace cscore

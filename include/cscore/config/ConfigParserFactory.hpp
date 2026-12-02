@@ -21,7 +21,7 @@
 #include "cscore/config/detail/YamlConfig.hpp"
 #endif
 
-namespace cs {
+namespace cscore {
 namespace config {
 
 namespace detail {
@@ -70,4 +70,4 @@ public:
 };
 
 } // namespace config
-} // namespace cs
+} // namespace cscore

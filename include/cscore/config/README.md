@@ -81,8 +81,8 @@ classDiagram
 ```cpp
 #include <cscore/config/ConfigParserFactory.hpp>
 
-auto parser = cs::config::ConfigParserFactory::create(
-    cs::config::ConfigType::Json);
+auto parser = cscore::config::ConfigParserFactory::create(
+    cscore::config::ConfigType::Json);
 parser.parseString(R"({"port": 8080})");
 int port = parser.getOr<int>("port", 0);
 ```
@@ -92,13 +92,13 @@ int port = parser.getOr<int>("port", 0);
 ```cpp
 #include <cscore/config/ConfigParserFactory.hpp>
 
-class MyTomlConfig : public cs::config::IConfig {
+class MyTomlConfig : public cscore::config::IConfig {
     // 实现 8 个纯虚方法
 };
 
 CS_CONFIG_REGISTER("toml", MyTomlConfig)
 
-auto parser = cs::config::ConfigParserFactory::create("toml");
+auto parser = cscore::config::ConfigParserFactory::create("toml");
 ```
 
 ### 结构体解析

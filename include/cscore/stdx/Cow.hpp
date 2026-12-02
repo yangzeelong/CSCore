@@ -7,7 +7,7 @@
 
 #include "cscore/CompilerFeatures.hpp"
 
-namespace cs {
+namespace cscore {
 
 // Rust's `Cow<'a, T>`: a value that is either borrowed (a view that must
 // outlive the Cow) or owned (shared_ptr). Reading is free; the first call to
@@ -66,4 +66,4 @@ private:
     const T* m_view;
 };
 
-} // namespace cs
+} // namespace cscore

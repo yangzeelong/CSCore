@@ -9,7 +9,7 @@
 
 #include "cscore/config/IConfig.hpp"
 
-namespace cs {
+namespace cscore {
 namespace config {
 
 // Registry of config implementations keyed by name. The built-in ones register
@@ -53,13 +53,13 @@ private:
 };
 
 } // namespace config
-} // namespace cs
+} // namespace cscore
 
 // Registers an implementation under a name. The built-in ones use it, and
 // downstream code uses it for its own IConfig implementation:
 //   CS_CONFIG_REGISTER("toml", MyTomlConfig)
 // configType is looked up in the enclosing scope, so a downstream
-// implementation does not have to live in cs::config.
+// implementation does not have to live in cscore::config.
 //
 // Note: this relies on a static object, so if the registration lives in a
 // static library, the linker may drop that translation unit. Either reference
@@ -70,10 +70,10 @@ private:
     namespace {                                                                        \
     struct ConfigRegistrar_##configType {                                              \
         ConfigRegistrar_##configType() {                                               \
-            ::cs::config::ConfigRegistry::registerConfig(                      \
+            ::cscore::config::ConfigRegistry::registerConfig(                      \
                 configName,                                                            \
                 []() {                                                                 \
-                    return std::unique_ptr<::cs::config::IConfig>(             \
+                    return std::unique_ptr<::cscore::config::IConfig>(             \
                         new configType());                                             \
                 });                                                                    \
         }                                                                              \

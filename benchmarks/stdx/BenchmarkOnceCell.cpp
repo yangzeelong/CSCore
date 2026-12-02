@@ -5,7 +5,7 @@
 namespace {
 
 void BM_OnceCellGet(benchmark::State& state) {
-    cs::OnceCell<int> cell;
+    cscore::OnceCell<int> cell;
     cell.getOrInit([] { return 1; });
 
     for (auto _ : state) {
@@ -14,7 +14,7 @@ void BM_OnceCellGet(benchmark::State& state) {
 }
 
 void BM_LazyGet(benchmark::State& state) {
-    cs::Lazy<int> lazy([] { return 1; });
+    cscore::Lazy<int> lazy([] { return 1; });
     benchmark::DoNotOptimize(lazy.get());
 
     for (auto _ : state) {

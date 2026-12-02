@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <vector>
 
-using cs::MpscQueue;
+using cscore::MpscQueue;
 
 namespace {
 

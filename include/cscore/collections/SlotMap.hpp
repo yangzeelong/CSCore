@@ -8,7 +8,7 @@
 
 #include "cscore/stdx/Optional.hpp"
 
-namespace cs {
+namespace cscore {
 
 // Rust's `slotmap`: stable slots plus generation-tagged keys. Erasing a slot
 // bumps its generation, so stale keys can never observe a reused slot. This is
@@ -148,4 +148,4 @@ private:
     size_type m_size = 0;
 };
 
-} // namespace cs
+} // namespace cscore

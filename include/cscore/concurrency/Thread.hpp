@@ -3,7 +3,7 @@
 #include <thread>
 #include <utility>
 
-namespace cs {
+namespace cscore {
 
 // Move-only RAII wrapper around std::thread. Unlike std::thread, destroying a
 // joinable Thread joins the worker instead of terminating the process.
@@ -85,4 +85,4 @@ private:
     std::thread m_worker;
 };
 
-}  // namespace cs
+}  // namespace cscore

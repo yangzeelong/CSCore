@@ -5,8 +5,8 @@
 #include <set>
 
 TEST(UnitTest, ComparesEqual) {
-    cs::Unit a;
-    cs::Unit b;
+    cscore::Unit a;
+    cscore::Unit b;
 
     EXPECT_TRUE(a == b);
     EXPECT_FALSE(a != b);
@@ -17,9 +17,9 @@ TEST(UnitTest, ComparesEqual) {
 }
 
 TEST(UnitTest, IsUsableAsMapValue) {
-    std::set<cs::Unit> units;
-    units.insert(cs::Unit{});
-    units.insert(cs::Unit{});
+    std::set<cscore::Unit> units;
+    units.insert(cscore::Unit{});
+    units.insert(cscore::Unit{});
 
     EXPECT_EQ(1u, units.size());
 }

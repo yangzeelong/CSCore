@@ -8,7 +8,7 @@
 
 namespace {
 
-using IntResult = cs::Result<int, std::string>;
+using IntResult = cscore::Result<int, std::string>;
 
 } // namespace
 
@@ -124,7 +124,7 @@ TEST(ResultTest, AssignmentSwitchesState) {
 }
 
 TEST(ResultTest, SupportsMoveOnlyValues) {
-    using PointerResult = cs::Result<std::unique_ptr<int>, int>;
+    using PointerResult = cscore::Result<std::unique_ptr<int>, int>;
 
     PointerResult result = PointerResult::Ok(std::unique_ptr<int>(new int(7)));
 
@@ -137,7 +137,7 @@ TEST(ResultTest, SupportsMoveOnlyValues) {
 }
 
 TEST(ResultTest, VoidOkAndErr) {
-    using VoidResult = cs::Result<void, std::string>;
+    using VoidResult = cscore::Result<void, std::string>;
 
     VoidResult ok = VoidResult::Ok();
     EXPECT_TRUE(ok.isOk());
@@ -150,7 +150,7 @@ TEST(ResultTest, VoidOkAndErr) {
 }
 
 TEST(ResultTest, VoidMapProducesValue) {
-    using VoidResult = cs::Result<void, std::string>;
+    using VoidResult = cscore::Result<void, std::string>;
 
     auto mapped = VoidResult::Ok().map([] { return 3; });
 
@@ -164,7 +164,7 @@ TEST(ResultTest, VoidMapProducesValue) {
 }
 
 TEST(ResultTest, VoidAndThenChains) {
-    using VoidResult = cs::Result<void, std::string>;
+    using VoidResult = cscore::Result<void, std::string>;
 
     auto chained = VoidResult::Ok().andThen([] {
         return IntResult::Ok(41);

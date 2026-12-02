@@ -4,7 +4,7 @@
 #include <mutex>
 #include <utility>
 
-namespace cs {
+namespace cscore {
 
 // A C++14 stand-in for C++20's `std::atomic<std::shared_ptr<T>>`: atomic
 // load/store/exchange/compare-exchange over a shared_ptr, implemented with a
@@ -58,4 +58,4 @@ private:
     std::shared_ptr<T> m_value;
 };
 
-} // namespace cs
+} // namespace cscore

@@ -1,15 +1,15 @@
-# CSCore (cs): Header-Only C++14 Foundation Library
+# cs-core (cs): Header-Only C++14 Foundation Library
 
-[![ci](https://github.com/yangzeelong/CSCore/actions/workflows/ci.yml/badge.svg)](https://github.com/yangzeelong/CSCore/actions/workflows/ci.yml)
+[![ci](https://github.com/yangzeelong/cs-core/actions/workflows/ci.yml/badge.svg)](https://github.com/yangzeelong/cs-core/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![C++_Version](https://img.shields.io/badge/C++-14%2B-blue.svg)]()
 
-**CSCore** (friends call it **cs**) is a header-only C++14 foundation library
+**cs-core** (friends call it **cs**) is a header-only C++14 foundation library
 providing lightweight containers, utilities, type abstractions, concurrency
 primitives, a command-line parser (`cli/`) and a config parser (`config/`).
 Other C++14 projects consume it as a package.
-Everything lives in the `cs::` namespace and installs with
-`find_package(CSCore CONFIG)`.
+Everything lives in the `cscore::` namespace and installs with
+`find_package(cs-core CONFIG)`.
 
 The library is deliberately self-contained — it contains no framework runtime, no
 pipeline, no executor and no scheduling. Every component is usable on its own, so
@@ -22,25 +22,25 @@ never enter the installed package.
 
 The include tree mirrors the API groups — `stdx/`, `collections/`,
 `concurrency/`, `cli/`, `config/` — while the namespace stays flat
-(`cs::`) and every header is included individually.
+(`cscore::`) and every header is included individually.
 
 ### `stdx/` — Rust-inspired std extensions
 
-*   **Type-erased variant** — `cs::Any` is a simplified, C++14-compatible
+*   **Type-erased variant** — `cscore::Any` is a simplified, C++14-compatible
     `std::any`: typed lookup, deep copy on copy.
 *   **Rust-style optional** — `Optional<T>` uses manual placement construction with
     exception-safe `reset()`/assignment (global namespace on purpose, to match the
     interface it was originally extracted from).
 *   **Non-owning pointer view** — `ViewPtr<T>` is a zero-cost wrapper explicitly
     modelling "I don't own it", with `std::hash` support for unordered containers.
-*   **Non-owning string view** — `cs::StringView` is a C++14 stand-in for
+*   **Non-owning string view** — `cscore::StringView` is a C++14 stand-in for
     `std::string_view`: a constexpr-friendly view over any character buffer with
     substring, compare, find/rfind and prefix/suffix checks. It never allocates,
     keeps embedded NUL bytes, and provides `std::hash` plus an `_sv` literal.
-*   **Rust-style result** — `cs::Result<T, E>` with a `Result<void, E>`
+*   **Rust-style result** — `cscore::Result<T, E>` with a `Result<void, E>`
     specialization, `map` / `mapErr` / `andThen` / `unwrapOr`, plus a `Unit` type
     for empty payloads. C++14, no exceptions required.
-*   **Rust-style Cow** — `cs::Cow<T>` is either borrowed or owned; reads
+*   **Rust-style Cow** — `cscore::Cow<T>` is either borrowed or owned; reads
     are free and the first `toMut()` deep-copies, the same contract as
     `std::borrow::Cow`.
 *   **Lazy initialization** — `OnceCell<T>` initializes at most once through a
@@ -144,7 +144,7 @@ First-party test and benchmark targets compile warnings-as-errors
 target itself stays free of these flags.
 
 The checked-in `examples/consumer/` project is a standalone downstream user: point it
-at an install prefix with `find_package(CSCore CONFIG)` — exactly what the CI does
+at an install prefix with `find_package(cs-core CONFIG)` — exactly what the CI does
 for every change:
 
 ```bash
@@ -165,19 +165,19 @@ the narrowest group you need, or on the umbrella target:
 
 | Target | Headers | Depends on |
 | --- | --- | --- |
-| `CSCore::stdx` | `CompilerFeatures.hpp`, `stdx/*.hpp` | — |
-| `CSCore::common` | `common/*.hpp` | — |
-| `CSCore::collections` | `collections/*.hpp` | `CSCore::stdx` |
-| `CSCore::concurrency` | `concurrency/*.hpp` | `CSCore::stdx` |
-| `CSCore::cli` | `cli/*.hpp` | `CSCore::stdx` |
-| `CSCore::config` | `config/*.hpp` | `CSCore::stdx`, `CSCore::common` + jsoncpp / yaml-cpp |
-| `CSCore::CSCore` | all of the above except `config` (umbrella) | the four group targets |
+| `cscore::stdx` | `CompilerFeatures.hpp`, `stdx/*.hpp` | — |
+| `cscore::common` | `common/*.hpp` | — |
+| `cscore::collections` | `collections/*.hpp` | `cscore::stdx` |
+| `cscore::concurrency` | `concurrency/*.hpp` | `cscore::stdx` |
+| `cscore::cli` | `cli/*.hpp` | `cscore::stdx` |
+| `cscore::config` | `config/*.hpp` | `cscore::stdx`, `cscore::common` + jsoncpp / yaml-cpp |
+| `cscore::cscore` | all of the above except `config` (umbrella) | the four group targets |
 
 ```cmake
-find_package(CSCore CONFIG REQUIRED)
+find_package(cs-core CONFIG REQUIRED)
 
-target_link_libraries(app PRIVATE CSCore::stdx)        # only stdx
-target_link_libraries(app PRIVATE CSCore::CSCore)  # everything
+target_link_libraries(app PRIVATE cscore::stdx)        # only stdx
+target_link_libraries(app PRIVATE cscore::cscore)  # everything
 ```
 
 The in-tree build uses the same split: `cscore_tests` and
@@ -189,8 +189,8 @@ the umbrella.
 `-DWITH_CONFIG_JSONCPP=ON` and/or `-DWITH_CONFIG_YAMLCPP=ON` for the built-in
 implementations (a project that only registers its own `IConfig` needs neither).
 The dependencies are fetched with `FetchContent` (`cmake/3rdparty/jsoncpp.cmake`,
-`cmake/3rdparty/yamlcpp.cmake`). `CSCore::CSCore` does not link
-`CSCore::config`, so the umbrella stays dependency-free.
+`cmake/3rdparty/yamlcpp.cmake`). `cscore::cscore` does not link
+`cscore::config`, so the umbrella stays dependency-free.
 
 The installed package ships the config headers but not jsoncpp / yaml-cpp
 themselves, so a downstream project that uses the built-in implementations must
@@ -211,8 +211,8 @@ needs neither.
 | `include/cscore/CompilerFeatures.hpp` | `CS_NODISCARD` feature shim shared by the headers |
 | `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`, `config/`) + `gtest_main.cpp` runner |
 | `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`stdx/`, `collections/`, `concurrency/`) |
-| `examples/consumer/` | Standalone downstream project: `find_package(CSCore CONFIG)` + install prefix |
-| `cmake/` | `include.cmake`, `Utils.cmake`, `Summary.cmake`, `3rdparty/*.cmake`, `CSCoreConfig.cmake.in` |
+| `examples/consumer/` | Standalone downstream project: `find_package(cs-core CONFIG)` + install prefix |
+| `cmake/` | `include.cmake`, `Utils.cmake`, `Summary.cmake`, `3rdparty/*.cmake`, `cs-coreConfig.cmake.in` |
 | `.github/workflows/ci.yml` | Linux (gcc, clang) and Windows (MSVC) build + test + install-consume + benchmark smoke; Linux sanitizer jobs (ASan+UBSan, TSan) |
 
 ## Testing & Benchmarking
@@ -242,10 +242,10 @@ googletest tree with `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<googletest-src>`.
 
 `cmake --install build --prefix <dir>` installs
 `include/cscore/**/*.hpp` (headers keep their group sub-directories) and
-`lib/cmake/CSCore/CSCoreConfig.cmake`, which exports the umbrella
-`CSCore::CSCore` plus the per-group targets listed in
+`lib/cmake/cs-core/cs-coreConfig.cmake`, which exports the umbrella
+`cscore::cscore` plus the per-group targets listed in
 [CMake Targets](#cmake-targets). There is no third-party runtime dependency —
-the package is pure C++ headers, so a downstream `find_package(CSCore CONFIG)`
+the package is pure C++ headers, so a downstream `find_package(cs-core CONFIG)`
 pulls nothing extra.
 
 ## License

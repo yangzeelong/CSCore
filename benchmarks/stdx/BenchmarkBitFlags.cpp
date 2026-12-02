@@ -12,7 +12,7 @@ enum class Stage : std::uint32_t {
     Serialize = 1u << 2,
 };
 
-using Stages = cs::BitFlags<Stage>;
+using Stages = cscore::BitFlags<Stage>;
 
 void BM_BitFlagsContains(benchmark::State& state) {
     const Stages flags = Stages::Of(Stage::Parse) | Stages::Of(Stage::Serialize);

@@ -10,7 +10,7 @@ constexpr int kEntries = 128;
 
 void BM_IndexMapInsertLookup(benchmark::State& state) {
     for (auto _ : state) {
-        cs::IndexMap<int, int> map;
+        cscore::IndexMap<int, int> map;
         map.reserve(kEntries);
         for (int key = 0; key < kEntries; ++key) {
             map.insert(key, key * 2);
@@ -41,7 +41,7 @@ void BM_UnorderedMapInsertLookup(benchmark::State& state) {
 }
 
 void BM_IndexMapIterate(benchmark::State& state) {
-    cs::IndexMap<int, int> map;
+    cscore::IndexMap<int, int> map;
     for (int key = 0; key < kEntries; ++key) {
         map.insert(key, key);
     }

@@ -6,7 +6,7 @@
 
 static void BM_ThreadStartJoin(benchmark::State& state) {
     for (auto _ : state) {
-        cs::Thread worker([] {});
+        cscore::Thread worker([] {});
         worker.join();
     }
 }
@@ -22,14 +22,14 @@ BENCHMARK(BM_StdThreadStartJoin);
 
 static void BM_ScopedThreadStartJoin(benchmark::State& state) {
     for (auto _ : state) {
-        cs::ScopedThread worker([] {});
+        cscore::ScopedThread worker([] {});
     }
 }
 BENCHMARK(BM_ScopedThreadStartJoin);
 
 static void BM_ThreadHardwareConcurrency(benchmark::State& state) {
     for (auto _ : state) {
-        unsigned count = cs::Thread::hardwareConcurrency();
+        unsigned count = cscore::Thread::hardwareConcurrency();
         benchmark::DoNotOptimize(count);
     }
 }

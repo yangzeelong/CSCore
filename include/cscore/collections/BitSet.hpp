@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <vector>
 
-namespace cs {
+namespace cscore {
 
 // Growable bit vector backed by 64-bit words. Bits are addressed by index and
 // indices beyond size() grow the set automatically, the same contract as the
@@ -256,4 +256,4 @@ inline BitSet operator~(BitSet value) {
     return value;
 }
 
-}  // namespace cs
+}  // namespace cscore

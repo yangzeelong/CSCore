@@ -9,8 +9,8 @@
 #include <type_traits>
 #include <utility>
 
-using cs::ScopedThread;
-using cs::Thread;
+using cscore::ScopedThread;
+using cscore::Thread;
 
 TEST(ThreadTest, RunsCallableAndJoins) {
     std::atomic<int> value(0);

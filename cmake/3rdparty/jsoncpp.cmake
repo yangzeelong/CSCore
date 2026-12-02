@@ -16,7 +16,7 @@ set(BUILD_OBJECT_LIBS OFF CACHE BOOL "" FORCE)
 
 # jsoncpp 1.9.5 has no option to skip its install rules. Add the dependency
 # with EXCLUDE_FROM_ALL so its install rules are ignored instead of installing
-# headers/libraries into the CSCore prefix (and instead of cleaning them up
+# headers/libraries into the cs-core prefix (and instead of cleaning them up
 # afterwards, which could delete files owned by someone else).
 FetchContent_GetProperties(jsoncpp)
 if(NOT jsoncpp_POPULATED)

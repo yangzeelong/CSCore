@@ -9,7 +9,7 @@
 #include <string>
 #include <type_traits>
 
-namespace cs {
+namespace cscore {
 
 // C++14 stand-in for std::string_view: a non-owning, copyable view over a
 // contiguous character buffer. It never allocates and never copies characters;
@@ -235,14 +235,14 @@ constexpr StringView operator""_sv(const char* data, std::size_t size) noexcept 
 }  // namespace string_view_literals
 }  // namespace literals
 
-}  // namespace cs
+}  // namespace cscore
 
 namespace std {
 
 template <>
-struct hash<cs::StringView> {
-    std::size_t operator()(cs::StringView view) const noexcept {
-        return cs::StringViewHash()(view);
+struct hash<cscore::StringView> {
+    std::size_t operator()(cscore::StringView view) const noexcept {
+        return cscore::StringViewHash()(view);
     }
 };
 

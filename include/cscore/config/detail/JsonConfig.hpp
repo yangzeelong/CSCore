@@ -17,7 +17,7 @@
 #include "cscore/config/IConfig.hpp"
 #include "cscore/config/detail/KeyPath.hpp"
 
-namespace cs {
+namespace cscore {
 namespace config {
 
 class JsonConfig : public IConfig {
@@ -209,4 +209,4 @@ private:
 };
 
 } // namespace config
-} // namespace cs
+} // namespace cscore

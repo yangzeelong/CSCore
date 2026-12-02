@@ -8,7 +8,7 @@
 #include <type_traits>
 #include <utility>
 
-namespace cs {
+namespace cscore {
 
 // Rust's `std::cell::Cell`: interior mutability for small, copy-oriented values.
 // `get()` returns a copy, so the value can be replaced even through a const
@@ -215,4 +215,4 @@ private:
     RefCell<T>* m_owner;
 };
 
-}  // namespace cs
+}  // namespace cscore

@@ -7,7 +7,7 @@
 #include <string>
 #include <utility>
 
-namespace cs {
+namespace cscore {
 
 // Rust's `Arc<str>`: an immutable ref-counted string. Clones and slices are
 // pointer copies; slicing shares the underlying buffer and never copies the
@@ -109,4 +109,4 @@ struct SharedStrHash {
     }
 };
 
-} // namespace cs
+} // namespace cscore

@@ -4,7 +4,7 @@
 
 #include <string>
 
-namespace cs {
+namespace cscore {
 namespace config {
 
 enum class ConfigNodeType { String, Bool, Int, UInt, Double, Array };
@@ -44,4 +44,4 @@ struct ConfigStatus {
 };
 
 } // namespace config
-} // namespace cs
+} // namespace cscore

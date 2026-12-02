@@ -7,7 +7,7 @@
 #include <vector>
 
 TEST(AtomicSharedPtrTest, LoadStoreRoundTrip) {
-    cs::AtomicSharedPtr<int> atom;
+    cscore::AtomicSharedPtr<int> atom;
 
     EXPECT_EQ(nullptr, atom.load());
 
@@ -18,7 +18,7 @@ TEST(AtomicSharedPtrTest, LoadStoreRoundTrip) {
 }
 
 TEST(AtomicSharedPtrTest, ExchangeReturnsPrevious) {
-    cs::AtomicSharedPtr<int> atom(std::make_shared<int>(1));
+    cscore::AtomicSharedPtr<int> atom(std::make_shared<int>(1));
 
     auto previous = atom.exchange(std::make_shared<int>(2));
 
@@ -28,7 +28,7 @@ TEST(AtomicSharedPtrTest, ExchangeReturnsPrevious) {
 }
 
 TEST(AtomicSharedPtrTest, CompareExchangeSucceedsOnMatch) {
-    cs::AtomicSharedPtr<int> atom(std::make_shared<int>(3));
+    cscore::AtomicSharedPtr<int> atom(std::make_shared<int>(3));
 
     auto expected = atom.load();
     const bool swapped = atom.compareExchange(expected, std::make_shared<int>(4));
@@ -38,7 +38,7 @@ TEST(AtomicSharedPtrTest, CompareExchangeSucceedsOnMatch) {
 }
 
 TEST(AtomicSharedPtrTest, CompareExchangeUpdatesExpectedOnMismatch) {
-    cs::AtomicSharedPtr<int> atom(std::make_shared<int>(5));
+    cscore::AtomicSharedPtr<int> atom(std::make_shared<int>(5));
     auto expected = std::make_shared<int>(999);
 
     const bool swapped = atom.compareExchange(expected, std::make_shared<int>(6));
@@ -59,7 +59,7 @@ constexpr int kIncrementsPerThread = 500;
 } // namespace
 
 TEST(AtomicSharedPtrTest, ConcurrentIncrementLoopConverges) {
-    cs::AtomicSharedPtr<int> atom(std::make_shared<int>(0));
+    cscore::AtomicSharedPtr<int> atom(std::make_shared<int>(0));
 
     const int threadCount = 4;
     std::vector<std::thread> threads;

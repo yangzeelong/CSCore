@@ -7,7 +7,7 @@
 #include <utility>
 #include <vector>
 
-namespace cs {
+namespace cscore {
 
 // Rust's `smallvec`: a vector with inline storage for a small number of
 // elements. Pushing beyond InlineCapacity moves the payload into a heap vector
@@ -176,4 +176,4 @@ private:
     bool m_heapMode;
 };
 
-} // namespace cs
+} // namespace cscore

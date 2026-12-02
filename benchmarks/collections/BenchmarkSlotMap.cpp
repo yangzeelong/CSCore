@@ -10,8 +10,8 @@ constexpr int kEntries = 1024;
 
 void BM_SlotMapInsertGet(benchmark::State& state) {
     for (auto _ : state) {
-        cs::SlotMap<int> map;
-        std::vector<cs::SlotKey> keys;
+        cscore::SlotMap<int> map;
+        std::vector<cscore::SlotKey> keys;
         keys.reserve(kEntries);
 
         for (int value = 0; value < kEntries; ++value) {
@@ -28,8 +28,8 @@ void BM_SlotMapInsertGet(benchmark::State& state) {
 
 void BM_SlotMapInsertErase(benchmark::State& state) {
     for (auto _ : state) {
-        cs::SlotMap<int> map;
-        std::vector<cs::SlotKey> keys;
+        cscore::SlotMap<int> map;
+        std::vector<cscore::SlotKey> keys;
         keys.reserve(kEntries);
 
         for (int value = 0; value < kEntries; ++value) {

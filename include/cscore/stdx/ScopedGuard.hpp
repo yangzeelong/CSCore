@@ -5,7 +5,7 @@
 
 #include "cscore/CompilerFeatures.hpp"
 
-namespace cs {
+namespace cscore {
 
 // Rust's `scopeguard` / C++ `scope_exit`: runs a callable when the guard leaves
 // scope unless the guard was dismissed first. Move-only so a guard can be
@@ -50,4 +50,4 @@ ScopedGuard<typename std::decay<F>::type> OnScopeExit(F&& callable) {
     return ScopedGuard<typename std::decay<F>::type>(std::forward<F>(callable));
 }
 
-} // namespace cs
+} // namespace cscore

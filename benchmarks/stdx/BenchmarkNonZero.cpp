@@ -9,13 +9,13 @@ namespace {
 void BM_NonZeroTryNew(benchmark::State& state) {
     std::uint32_t seed = 1;
     for (auto _ : state) {
-        auto value = cs::NonZeroU32::TryNew(++seed);
+        auto value = cscore::NonZeroU32::TryNew(++seed);
         benchmark::DoNotOptimize(value);
     }
 }
 
 void BM_NonZeroGet(benchmark::State& state) {
-    const cs::NonZeroU32 value(7);
+    const cscore::NonZeroU32 value(7);
     for (auto _ : state) {
         std::uint32_t raw = value.get();
         benchmark::DoNotOptimize(raw);

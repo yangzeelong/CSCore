@@ -6,7 +6,7 @@
 
 namespace {
 
-using IntResult = cs::Result<int, std::string>;
+using IntResult = cscore::Result<int, std::string>;
 
 void BM_ResultOk(benchmark::State& state) {
     for (auto _ : state) {

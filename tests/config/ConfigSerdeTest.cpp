@@ -21,7 +21,7 @@ const char* kNested = R"({
   "name": "bob",
   "inner": { "port": 9000 }
 })";
-constexpr cs::config::ConfigType kType = cs::config::ConfigType::Json;
+constexpr cscore::config::ConfigType kType = cscore::config::ConfigType::Json;
 #elif defined(CS_CONFIG_YAMLCPP)
 const char* kSample = R"(
 name: bob
@@ -36,7 +36,7 @@ name: bob
 inner:
   port: 9000
 )";
-constexpr cs::config::ConfigType kType = cs::config::ConfigType::Yaml;
+constexpr cscore::config::ConfigType kType = cscore::config::ConfigType::Yaml;
 #else
 #error "define CS_CONFIG_JSONCPP or CS_CONFIG_YAMLCPP"
 #endif
@@ -85,8 +85,8 @@ CS_CONFIG_SERDE(BigConfig, CS_OPT(f0), CS_OPT(f1), CS_OPT(f2), CS_OPT(f3), CS_OP
                 CS_OPT(f29), CS_OPT(f30), CS_OPT(f31))
 
 TEST(ConfigSerdeTest, ParsesStruct) {
-    cs::config::ConfigParser parser =
-        cs::config::ConfigParserFactory::create(kType);
+    cscore::config::ConfigParser parser =
+        cscore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto cfg = parser.get<ServerConfig>("");
@@ -96,8 +96,8 @@ TEST(ConfigSerdeTest, ParsesStruct) {
 }
 
 TEST(ConfigSerdeTest, WritesStruct) {
-    cs::config::ConfigParser parser =
-        cs::config::ConfigParserFactory::create(kType);
+    cscore::config::ConfigParser parser =
+        cscore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     ServerConfig cfg;
@@ -109,8 +109,8 @@ TEST(ConfigSerdeTest, WritesStruct) {
 }
 
 TEST(ConfigSerdeTest, OptionalFieldKeepsDefault) {
-    cs::config::ConfigParser parser =
-        cs::config::ConfigParserFactory::create(kType);
+    cscore::config::ConfigParser parser =
+        cscore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto cfg = parser.get<OptionalConfig>("");
@@ -120,8 +120,8 @@ TEST(ConfigSerdeTest, OptionalFieldKeepsDefault) {
 }
 
 TEST(ConfigSerdeTest, MissingRequiredFieldFails) {
-    cs::config::ConfigParser parser =
-        cs::config::ConfigParserFactory::create(kType);
+    cscore::config::ConfigParser parser =
+        cscore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto cfg = parser.get<RequiredConfig>("");
@@ -129,8 +129,8 @@ TEST(ConfigSerdeTest, MissingRequiredFieldFails) {
 }
 
 TEST(ConfigSerdeTest, Expands32Fields) {
-    cs::config::ConfigParser parser =
-        cs::config::ConfigParserFactory::create(kType);
+    cscore::config::ConfigParser parser =
+        cscore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto cfg = parser.get<BigConfig>("");
@@ -140,8 +140,8 @@ TEST(ConfigSerdeTest, Expands32Fields) {
 }
 
 TEST(ConfigSerdeTest, ParsesNestedStruct) {
-    cs::config::ConfigParser parser =
-        cs::config::ConfigParserFactory::create(kType);
+    cscore::config::ConfigParser parser =
+        cscore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kNested).isOk());
 
     auto cfg = parser.get<OuterConfig>("");
@@ -151,13 +151,13 @@ TEST(ConfigSerdeTest, ParsesNestedStruct) {
 }
 
 TEST(ConfigSerdeTest, OptionalFieldStillRejectsTypeMismatch) {
-    cs::config::ConfigParser parser =
-        cs::config::ConfigParserFactory::create(kType);
+    cscore::config::ConfigParser parser =
+        cscore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kBadOptional).isOk());
 
     auto cfg = parser.get<OptionalConfig>("");
     ASSERT_TRUE(cfg.isErr());
-    EXPECT_EQ(cs::config::ConfigStatus::Code::TypeMismatch, cfg.error().code);
+    EXPECT_EQ(cscore::config::ConfigStatus::Code::TypeMismatch, cfg.error().code);
 }
 
 #endif

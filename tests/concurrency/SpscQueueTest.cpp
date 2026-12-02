@@ -11,7 +11,7 @@
 
 namespace {
 
-using namespace cs;
+using namespace cscore;
 
 TEST(SpscQueueTest, FifoOrderIsPreserved) {
     SpscQueue<int> queue(4);

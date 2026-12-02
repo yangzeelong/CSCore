@@ -8,7 +8,7 @@
 #include <typeinfo>
 #include <utility>
 
-namespace cs {
+namespace cscore {
 
 /**
  * @class Any
@@ -97,6 +97,6 @@ private:
     std::unique_ptr<Concept> m_content;
 };
 
-} // namespace cs
+} // namespace cscore
 
 #endif

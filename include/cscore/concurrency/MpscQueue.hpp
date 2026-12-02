@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace cs {
+namespace cscore {
 
 // Bounded lock-free multi-producer / single-consumer queue.
 //
@@ -202,4 +202,4 @@ private:
     std::condition_variable m_sleepCv;
 };
 
-}  // namespace cs
+}  // namespace cscore

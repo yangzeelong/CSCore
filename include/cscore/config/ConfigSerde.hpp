@@ -10,7 +10,7 @@
 #include "cscore/config/ConfigTypes.hpp"
 #include "cscore/stdx/Result.hpp"
 
-namespace cs {
+namespace cscore {
 namespace config {
 
 class ConfigParser;
@@ -24,7 +24,7 @@ struct ConfigSerde {
 };
 
 } // namespace config
-} // namespace cs
+} // namespace cscore
 
 // =========================================================
 // Field markers
@@ -83,9 +83,9 @@ struct ConfigSerde {
             obj.CS_FIELD_VAR(x) = csFieldResult.value();                                          \
         } else if (CS_FIELD_REQUIRED(x) ||                                                        \
                    csFieldResult.error().code !=                                                 \
-                       ::cs::config::ConfigStatus::Code::KeyNotFound) {                    \
-            return ::cs::Result<decltype(obj),                                               \
-                                        ::cs::config::ConfigStatus>::Err(                    \
+                       ::cscore::config::ConfigStatus::Code::KeyNotFound) {                    \
+            return ::cscore::Result<decltype(obj),                                               \
+                                        ::cscore::config::ConfigStatus>::Err(                    \
                 csFieldResult.error());                                                           \
         }                                                                                         \
     }
@@ -97,7 +97,7 @@ struct ConfigSerde {
         auto csFieldResult = parser.set<std::decay<decltype(obj.CS_FIELD_VAR(x))>::type>(         \
             csFieldPath, obj.CS_FIELD_VAR(x));                                                    \
         if (!csFieldResult.isOk()) {                                                              \
-            return ::cs::Result<void, ::cs::config::ConfigStatus>::Err(           \
+            return ::cscore::Result<void, ::cscore::config::ConfigStatus>::Err(           \
                 csFieldResult.error());                                                           \
         }                                                                                         \
     }
@@ -111,18 +111,18 @@ struct ConfigSerde {
 //   CS_CONFIG_SERDE(ServerConfig, host, port, CS_OPT(tls))
 #define CS_CONFIG_SERDE(Type, ...)                                                                \
     template <>                                                                                   \
-    struct ::cs::config::ConfigSerde<Type> {                                              \
-        static ::cs::Result<Type, ::cs::config::ConfigStatus> parse(              \
-            const ::cs::config::ConfigParser& parser, const std::string& prefix) {        \
+    struct ::cscore::config::ConfigSerde<Type> {                                              \
+        static ::cscore::Result<Type, ::cscore::config::ConfigStatus> parse(              \
+            const ::cscore::config::ConfigParser& parser, const std::string& prefix) {        \
             Type obj{};                                                                           \
             CS_PASTE(CS_PARSE_FIELD, __VA_ARGS__)                                                 \
-            return ::cs::Result<Type, ::cs::config::ConfigStatus>::Ok(            \
+            return ::cscore::Result<Type, ::cscore::config::ConfigStatus>::Ok(            \
                 std::move(obj));                                                                  \
         }                                                                                         \
-        static ::cs::Result<void, ::cs::config::ConfigStatus> write(              \
-            ::cs::config::ConfigParser& parser, const std::string& prefix,                \
+        static ::cscore::Result<void, ::cscore::config::ConfigStatus> write(              \
+            ::cscore::config::ConfigParser& parser, const std::string& prefix,                \
             const Type& obj) {                                                                    \
             CS_PASTE(CS_WRITE_FIELD, __VA_ARGS__)                                                 \
-            return ::cs::Result<void, ::cs::config::ConfigStatus>::Ok();         \
+            return ::cscore::Result<void, ::cscore::config::ConfigStatus>::Ok();         \
         }                                                                                         \
     };

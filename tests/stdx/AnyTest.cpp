@@ -5,7 +5,7 @@
 #include <string>
 #include <utility>
 
-namespace cs {
+namespace cscore {
 namespace {
 
 TEST(AnyTest, DefaultConstructedIsEmpty) {
@@ -53,4 +53,4 @@ TEST(AnyTest, ConstAnyAllowsReadOnlyLookup) {
 }
 
 } // namespace
-} // namespace cs
+} // namespace cscore

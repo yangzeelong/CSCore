@@ -5,7 +5,7 @@
 #include <string>
 
 static void BM_CellGet(benchmark::State& state) {
-    const cs::Cell<int> cell(static_cast<int>(state.range(0)));
+    const cscore::Cell<int> cell(static_cast<int>(state.range(0)));
     for (auto _ : state) {
         int value = cell.get();
         benchmark::DoNotOptimize(value);
@@ -23,7 +23,7 @@ static void BM_PlainGet(benchmark::State& state) {
 BENCHMARK(BM_PlainGet)->Arg(0)->Arg(42);
 
 static void BM_CellSet(benchmark::State& state) {
-    cs::Cell<int> cell(0);
+    cscore::Cell<int> cell(0);
     for (auto _ : state) {
         cell.set(static_cast<int>(state.range(0)));
         benchmark::DoNotOptimize(cell);
@@ -41,7 +41,7 @@ static void BM_PlainSet(benchmark::State& state) {
 BENCHMARK(BM_PlainSet)->Arg(1)->Arg(42);
 
 static void BM_RefCellBorrowMut(benchmark::State& state) {
-    cs::RefCell<std::string> cell(std::string("benchmark"));
+    cscore::RefCell<std::string> cell(std::string("benchmark"));
     for (auto _ : state) {
         const auto mutableBorrow = cell.borrowMut();
         mutableBorrow->append("x");

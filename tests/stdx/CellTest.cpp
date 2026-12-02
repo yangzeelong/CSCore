@@ -6,12 +6,12 @@
 #include <utility>
 
 TEST(CellTest, DefaultConstructsToValueInitializedValue) {
-    const cs::Cell<int> cell;
+    const cscore::Cell<int> cell;
     EXPECT_EQ(0, cell.get());
 }
 
 TEST(CellTest, GetSetAndReplace) {
-    cs::Cell<int> cell(1);
+    cscore::Cell<int> cell(1);
     EXPECT_EQ(1, cell.get());
 
     cell.set(42);
@@ -23,27 +23,27 @@ TEST(CellTest, GetSetAndReplace) {
 }
 
 TEST(CellTest, ConstCellIsInteriorMutable) {
-    cs::Cell<std::string> cell(std::string("initial"));
-    const cs::Cell<std::string>& constCell = cell;
+    cscore::Cell<std::string> cell(std::string("initial"));
+    const cscore::Cell<std::string>& constCell = cell;
 
     constCell.set(std::string("changed"));
     EXPECT_EQ("changed", cell.get());
 }
 
 TEST(CellTest, TakeResetsToDefault) {
-    cs::Cell<std::string> cell(std::string("payload"));
+    cscore::Cell<std::string> cell(std::string("payload"));
     EXPECT_EQ("payload", cell.take());
     EXPECT_EQ("", cell.get());
 }
 
 TEST(CellTest, CopyAndAssignment) {
-    cs::Cell<int> source(5);
-    cs::Cell<int> copy(source);
+    cscore::Cell<int> source(5);
+    cscore::Cell<int> copy(source);
     copy.set(6);
     EXPECT_EQ(5, source.get());
     EXPECT_EQ(6, copy.get());
 
-    cs::Cell<int> assigned(0);
+    cscore::Cell<int> assigned(0);
     assigned = source;
     assigned.set(7);
     EXPECT_EQ(5, source.get());
@@ -51,7 +51,7 @@ TEST(CellTest, CopyAndAssignment) {
 }
 
 TEST(RefCellTest, SharedBorrowsAreReadable) {
-    const cs::RefCell<std::string> cell(std::string("hello"));
+    const cscore::RefCell<std::string> cell(std::string("hello"));
     const auto first = cell.borrow();
     const auto second = cell.borrow();
 
@@ -64,7 +64,7 @@ TEST(RefCellTest, SharedBorrowsAreReadable) {
 }
 
 TEST(RefCellTest, MutableBorrowWritesThrough) {
-    cs::RefCell<std::string> cell(std::string("ab"));
+    cscore::RefCell<std::string> cell(std::string("ab"));
     {
         const auto mutableBorrow = cell.borrowMut();
         *mutableBorrow += "cd";
@@ -76,7 +76,7 @@ TEST(RefCellTest, MutableBorrowWritesThrough) {
 }
 
 TEST(RefCellTest, SharedBorrowRejectsMutableBorrow) {
-    cs::RefCell<int> cell(1);
+    cscore::RefCell<int> cell(1);
     const auto shared = cell.borrow();
 
     EXPECT_THROW(cell.borrowMut(), std::logic_error);
@@ -87,7 +87,7 @@ TEST(RefCellTest, SharedBorrowRejectsMutableBorrow) {
 }
 
 TEST(RefCellTest, MutableBorrowRejectsSharedBorrow) {
-    cs::RefCell<int> cell(1);
+    cscore::RefCell<int> cell(1);
     const auto mutableBorrow = cell.borrowMut();
 
     EXPECT_THROW(cell.borrow(), std::logic_error);
@@ -98,7 +98,7 @@ TEST(RefCellTest, MutableBorrowRejectsSharedBorrow) {
 }
 
 TEST(RefCellTest, TryBorrowSucceedsWhenAvailable) {
-    cs::RefCell<int> cell(9);
+    cscore::RefCell<int> cell(9);
 
     auto shared = cell.tryBorrow();
     ASSERT_TRUE(shared.hasValue());
@@ -115,7 +115,7 @@ TEST(RefCellTest, TryBorrowSucceedsWhenAvailable) {
 }
 
 TEST(RefCellTest, BorrowGuardsReleaseOnScopeExit) {
-    cs::RefCell<int> cell(3);
+    cscore::RefCell<int> cell(3);
     {
         const auto shared = cell.borrow();
         EXPECT_TRUE(cell.isBorrowed());
@@ -130,7 +130,7 @@ TEST(RefCellTest, BorrowGuardsReleaseOnScopeExit) {
 }
 
 TEST(RefCellTest, MovedGuardReleasesExactlyOnce) {
-    cs::RefCell<std::string> cell(std::string("ab"));
+    cscore::RefCell<std::string> cell(std::string("ab"));
     {
         auto first = cell.borrow();
         auto second = std::move(first);

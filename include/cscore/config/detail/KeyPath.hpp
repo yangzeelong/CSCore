@@ -5,7 +5,7 @@
 #include <string>
 #include <vector>
 
-namespace cs {
+namespace cscore {
 namespace config {
 namespace detail {
 
@@ -31,4 +31,4 @@ inline std::vector<std::string> splitKeyPath(const std::string& key) {
 
 } // namespace detail
 } // namespace config
-} // namespace cs
+} // namespace cscore

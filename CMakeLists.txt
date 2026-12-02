@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
-project(CSCore VERSION 0.1.0 LANGUAGES CXX)
+project(cs-core VERSION 0.1.0 LANGUAGES CXX)
 
 # C++14 deliberately: every public header, test and benchmark targets the same
 # C++14 baseline, so downstream projects on C++14 can adopt the library as-is.
@@ -48,9 +48,9 @@ include(GNUInstallDirs)
 
 function(cscore_add_component name)
     add_library(cscore_${name} INTERFACE)
-    add_library(CSCore::${name} ALIAS cscore_${name})
-    # EXPORT_NAME makes the installed target CSCore::<name> instead of
-    # CSCore::cscore_<name>.
+    add_library(cscore::${name} ALIAS cscore_${name})
+    # EXPORT_NAME makes the installed target cscore::<name> instead of
+    # cscore::cscore_<name>.
     set_target_properties(cscore_${name} PROPERTIES EXPORT_NAME ${name})
     target_include_directories(cscore_${name} INTERFACE
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
@@ -74,10 +74,10 @@ target_link_libraries(cscore_concurrency INTERFACE cscore_stdx)
 target_link_libraries(cscore_cli INTERFACE cscore_stdx)
 target_link_libraries(cscore_config INTERFACE cscore_stdx cscore_common)
 
-# Umbrella target: keeps CSCore::CSCore working for existing consumers.
+# Umbrella target: keeps cscore::cscore working for existing consumers.
 add_library(cscore INTERFACE)
-add_library(CSCore::CSCore ALIAS cscore)
-set_target_properties(cscore PROPERTIES EXPORT_NAME CSCore)
+add_library(cscore::cscore ALIAS cscore)
+set_target_properties(cscore PROPERTIES EXPORT_NAME cscore)
 target_link_libraries(cscore INTERFACE
     cscore_stdx
     cscore_common
@@ -97,13 +97,13 @@ endif()
 
 ### Install / package config
 #
-# Downstream projects find this package with find_package(CSCore CONFIG) and
-# link CSCore::CSCore. The headers are header-only with no third-party
+# Downstream projects find this package with find_package(cs-core CONFIG) and
+# link cscore::cscore. The headers are header-only with no third-party
 # runtime dependency.
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-set(CSCORE_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/CSCore)
+set(CS_CORE_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/cs-core)
 
 install(TARGETS
     cscore
@@ -112,32 +112,32 @@ install(TARGETS
     cscore_collections
     cscore_concurrency
     cscore_cli
-    EXPORT CSCoreTargets)
+    EXPORT cs-coreTargets)
 
 # The config target is only meaningful when the component is enabled.
 if(WITH_CONFIG)
-    install(TARGETS cscore_config EXPORT CSCoreTargets)
+    install(TARGETS cscore_config EXPORT cs-coreTargets)
 endif()
 
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/cscore
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-install(EXPORT CSCoreTargets
-    FILE CSCoreTargets.cmake
-    NAMESPACE CSCore::
-    DESTINATION ${CSCORE_CMAKE_INSTALL_DIR})
+install(EXPORT cs-coreTargets
+    FILE cs-coreTargets.cmake
+    NAMESPACE cscore::
+    DESTINATION ${CS_CORE_CMAKE_INSTALL_DIR})
 
 configure_package_config_file(
-    cmake/CSCoreConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/CSCoreConfig.cmake
-    INSTALL_DESTINATION ${CSCORE_CMAKE_INSTALL_DIR})
+    cmake/cs-coreConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/cs-coreConfig.cmake
+    INSTALL_DESTINATION ${CS_CORE_CMAKE_INSTALL_DIR})
 
 write_basic_package_version_file(
-    ${CMAKE_CURRENT_BINARY_DIR}/CSCoreConfigVersion.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/cs-coreConfigVersion.cmake
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion)
 
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/CSCoreConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/CSCoreConfigVersion.cmake
-    DESTINATION ${CSCORE_CMAKE_INSTALL_DIR})
+    ${CMAKE_CURRENT_BINARY_DIR}/cs-coreConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/cs-coreConfigVersion.cmake
+    DESTINATION ${CS_CORE_CMAKE_INSTALL_DIR})

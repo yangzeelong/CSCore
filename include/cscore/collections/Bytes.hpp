@@ -9,7 +9,7 @@
 #include <utility>
 #include <vector>
 
-namespace cs {
+namespace cscore {
 
 class BytesMut;
 
@@ -147,4 +147,4 @@ private:
     storage_type m_data;
 };
 
-} // namespace cs
+} // namespace cscore

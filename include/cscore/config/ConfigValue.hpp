@@ -16,10 +16,10 @@
 #include "cscore/config/ConfigTypes.hpp"
 #include "cscore/stdx/Result.hpp"
 
-namespace cs {
+namespace cscore {
 namespace config {
 
-using cs::Result;
+using cscore::Result;
 
 namespace detail {
 
@@ -51,7 +51,7 @@ struct ConfigValueValidator<
 template <typename T, typename Enable = void>
 struct ConfigValue {
     static_assert(!std::is_same<T, T>::value,
-                  "ConfigValue<T> is not specialized; provide a cs::config::ConfigValue<T> "
+                  "ConfigValue<T> is not specialized; provide a cscore::config::ConfigValue<T> "
                   "specialization");
 };
 
@@ -166,4 +166,4 @@ struct ConfigValue<std::vector<T>, void> {
 };
 
 } // namespace config
-} // namespace cs
+} // namespace cscore

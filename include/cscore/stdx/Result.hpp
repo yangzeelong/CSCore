@@ -7,7 +7,7 @@
 
 #include "cscore/CompilerFeatures.hpp"
 
-namespace cs {
+namespace cscore {
 
 template <typename T, typename E>
 class Result;
@@ -382,4 +382,4 @@ private:
     bool m_ok;
 };
 
-} // namespace cs
+} // namespace cscore

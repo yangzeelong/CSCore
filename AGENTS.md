@@ -1,4 +1,4 @@
-# AGENTS.md — CSCore 仓库开发规则
+# AGENTS.md — cs-core 仓库开发规则
 
 面向**在本仓库工作的 agent**。人类向总览见 `README.md`。
 
@@ -6,8 +6,8 @@
 
 ## 1. 这是什么项目
 
-**CSCore（朋友们简称 cs）**：C++14 的**通用容器库 + std 扩展**，纯 header-only
-对外分发，供其他 C++14 项目按需引用（`find_package(CSCore CONFIG)`）。头文件按
+**cs-core（朋友们简称 cs）**：C++14 的**通用容器库 + std 扩展**，纯 header-only
+对外分发，供其他 C++14 项目按需引用（`find_package(cs-core CONFIG)`）。头文件按
 类别放在子目录，组件覆盖四组：
 
 - `stdx/`：Rust 风格的基础类型与 std 扩展——`Any`、`Optional`、`ViewPtr`、`StringView`、
@@ -44,8 +44,8 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | `include/cscore/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig） |
 | `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `cscore_tests`；config 走独立 target `cscore_config_tests_custom/json/yaml`） |
 | `benchmarks/` | Google Benchmark（同样按组件分组）+ `benchmark_main.cpp` |
-| `examples/consumer/` | 独立下游工程：`find_package(CSCore CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
-| `cmake/` | `include.cmake`、`Utils.cmake`、`Summary.cmake`、`3rdparty/*.cmake`、`CSCoreConfig.cmake.in` |
+| `examples/consumer/` | 独立下游工程：`find_package(cs-core CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
+| `cmake/` | `include.cmake`、`Utils.cmake`、`Summary.cmake`、`3rdparty/*.cmake`、`cs-coreConfig.cmake.in` |
 | `.github/workflows/ci.yml` | Linux（gcc/clang）与 Windows（MSVC）构建 + 单测 + 安装消费 + 基准冒烟；另有两个 Linux sanitizer job（ASan+UBSan 全量单测、TSan 并发用例） |
 
 ### 代码地图（改哪里找哪里）
@@ -72,7 +72,7 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | 并发队列 / 无锁 SPSC 环形队列 | `include/cscore/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
 | 无锁 MPSC 环形队列 | `include/cscore/concurrency/MpscQueue.hpp` |
 | Thread / ScopedThread（RAII 线程） | `include/cscore/concurrency/Thread.hpp` |
-| 发布规则（包导出 / target 拆分） | 根 `CMakeLists.txt` 的 `cscore_add_component` 与 install 部分 + `cmake/CSCoreConfig.cmake.in` |
+| 发布规则（包导出 / target 拆分） | 根 `CMakeLists.txt` 的 `cscore_add_component` 与 install 部分 + `cmake/cs-coreConfig.cmake.in` |
 | 单测 | `tests/**/*Test.cpp`（按组件分组，任何 `*Test.cpp` 都会被自动编译进 `cscore_tests`） |
 | 基准 | `benchmarks/**/Benchmark*.cpp` |
 
@@ -121,17 +121,17 @@ FetchContent 拉取（jsoncpp 1.9.5 / yaml-cpp 0.8.0）。
 
 库是 header-only，所有 target 都是 `INTERFACE`。根 `CMakeLists.txt` 用
 `cscore_add_component(<name>)` 生成构建树 target `cscore_<name>`，并用
-`EXPORT_NAME` 让安装后导出为 `CSCore::<name>`：
+`EXPORT_NAME` 让安装后导出为 `cscore::<name>`：
 
 | 构建树 target | 导出名 | 头文件 | 依赖 |
 | --- | --- | --- | --- |
-| `cscore_stdx` | `CSCore::stdx` | `CompilerFeatures.hpp` + `stdx/*.hpp` | — |
-| `cscore_common` | `CSCore::common` | `common/*.hpp` | — |
-| `cscore_collections` | `CSCore::collections` | `collections/*.hpp` | `stdx` |
-| `cscore_concurrency` | `CSCore::concurrency` | `concurrency/*.hpp` | `stdx` |
-| `cscore_cli` | `CSCore::cli` | `cli/*.hpp` | `stdx` |
-| `cscore_config` | `CSCore::config` | `config/*.hpp` | `stdx` + `common` + jsoncpp / yaml-cpp |
-| `cscore` | `CSCore::CSCore` | 聚合（不含 config） | 上面五个 |
+| `cscore_stdx` | `cscore::stdx` | `CompilerFeatures.hpp` + `stdx/*.hpp` | — |
+| `cscore_common` | `cscore::common` | `common/*.hpp` | — |
+| `cscore_collections` | `cscore::collections` | `collections/*.hpp` | `stdx` |
+| `cscore_concurrency` | `cscore::concurrency` | `concurrency/*.hpp` | `stdx` |
+| `cscore_cli` | `cscore::cli` | `cli/*.hpp` | `stdx` |
+| `cscore_config` | `cscore::config` | `config/*.hpp` | `stdx` + `common` + jsoncpp / yaml-cpp |
+| `cscore` | `cscore::cscore` | 聚合（不含 config） | 上面五个 |
 
 - `CompilerFeatures.hpp` 归 `stdx`；`common` 是零依赖工具层；`collections`/`concurrency`/`cli`
   都依赖 `stdx`（SlotMap、队列用 `Optional`，CLI 用 `Any`/`Result`/`Config`）；
@@ -146,11 +146,11 @@ FetchContent 拉取（jsoncpp 1.9.5 / yaml-cpp 0.8.0）。
 ### 安装 / 包导出
 
 `cmake --install build --prefix <dir>` 必须产出
-`include/cscore/**/*.hpp`（保留分组子目录）、`lib/cmake/CSCore/CSCoreConfig.cmake`：它由
-`cmake/CSCoreConfig.cmake.in` 加根 `CMakeLists.txt` 末尾的
-`install(EXPORT CSCoreTargets ...)` 生成，导出 `CSCore::CSCore`（聚合）
-以及按功能拆分的 `CSCore::stdx`、`CSCore::collections`、
-`CSCore::concurrency`、`CSCore::cli`。`CompilerFeatures.hpp` 归 `stdx`；
+`include/cscore/**/*.hpp`（保留分组子目录）、`lib/cmake/cs-core/cs-coreConfig.cmake`：它由
+`cmake/cs-coreConfig.cmake.in` 加根 `CMakeLists.txt` 末尾的
+`install(EXPORT cs-coreTargets ...)` 生成，导出 `cscore::cscore`（聚合）
+以及按功能拆分的 `cscore::stdx`、`cscore::collections`、
+`cscore::concurrency`、`cscore::cli`。`CompilerFeatures.hpp` 归 `stdx`；
 `collections`/`concurrency`/`cli` 都依赖 `stdx`。
 **没有任何第三方运行时依赖**（纯 C++ 头）。**这条路径有验收工程**：
 `examples/consumer/`（独立工程，不在本树构建）就是用 `<prefix>` 做

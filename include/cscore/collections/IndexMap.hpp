@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace cs {
+namespace cscore {
 
 // Rust's `indexmap`: a hash map that preserves insertion order. Entries live in
 // a contiguous vector (iteration is cache-friendly and ordered) while a hash
@@ -156,4 +156,4 @@ private:
     std::unordered_map<K, size_type, Hash, Equal> m_index;
 };
 
-} // namespace cs
+} // namespace cscore

@@ -20,7 +20,7 @@
 #include <intrin.h>    // _mm_pause()
 #endif
 
-namespace cs {
+namespace cscore {
 
 /**
  * @class SpscQueue
@@ -513,6 +513,6 @@ private:
     std::condition_variable m_condNotFull;
 };
 
-} // namespace cs
+} // namespace cscore
 
 #endif // CS_SPSC_QUEUE_HPP
