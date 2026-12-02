@@ -47,7 +47,7 @@ jobs:
 
       - name: Benchmark smoke test
         run: >-
-          ./build/benchmarks/cscore_benchmarks
+          ./build/benchmarks/bb-core-benchmarks
           --benchmark_min_time=0.01s
           --benchmark_filter=BM_BytesCopy
 
@@ -127,6 +127,6 @@ jobs:
 
       - name: Benchmark smoke test
         run: >-
-          ./build/benchmarks/cscore_benchmarks.exe
+          ./build/benchmarks/bb-core-benchmarks.exe
           --benchmark_min_time=0.01s
           --benchmark_filter=BM_BytesCopy

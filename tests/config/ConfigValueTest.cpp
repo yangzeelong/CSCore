@@ -1,6 +1,6 @@
-#if defined(CS_CONFIG_JSONCPP) || defined(CS_CONFIG_YAMLCPP)
+#if defined(BB_CONFIG_JSONCPP) || defined(BB_CONFIG_YAMLCPP)
 
-#include <cscore/config/ConfigParserFactory.hpp>
+#include <bbcore/config/ConfigParserFactory.hpp>
 
 #include <gtest/gtest.h>
 
@@ -20,7 +20,7 @@ struct Point {
 
 } // namespace
 
-namespace cscore {
+namespace bbcore {
 namespace config {
 
 // Enum with aliases: 1 / ok / yes / true all mean SUCCESS.
@@ -67,11 +67,11 @@ struct ConfigValue<Point> {
 };
 
 } // namespace config
-} // namespace cscore
+} // namespace bbcore
 
 namespace {
 
-#if defined(CS_CONFIG_JSONCPP)
+#if defined(BB_CONFIG_JSONCPP)
 const char* kSample = R"({
   "code": "ok",
   "point": "3,4",
@@ -80,8 +80,8 @@ const char* kSample = R"({
   "tiny": 1e-100,
   "doubles": [1.234567890123456, 2.5]
 })";
-constexpr cscore::config::ConfigType kType = cscore::config::ConfigType::Json;
-#elif defined(CS_CONFIG_YAMLCPP)
+constexpr bbcore::config::ConfigType kType = bbcore::config::ConfigType::Json;
+#elif defined(BB_CONFIG_YAMLCPP)
 const char* kSample = R"(
 code: ok
 point: "3,4"
@@ -92,16 +92,16 @@ doubles:
   - 1.234567890123456
   - 2.5
 )";
-constexpr cscore::config::ConfigType kType = cscore::config::ConfigType::Yaml;
+constexpr bbcore::config::ConfigType kType = bbcore::config::ConfigType::Yaml;
 #else
-#error "define CS_CONFIG_JSONCPP or CS_CONFIG_YAMLCPP"
+#error "define BB_CONFIG_JSONCPP or BB_CONFIG_YAMLCPP"
 #endif
 
 } // namespace
 
 TEST(ConfigValueTest, EnumParsesAliases) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto code = parser.get<Code>("code");
@@ -110,8 +110,8 @@ TEST(ConfigValueTest, EnumParsesAliases) {
 }
 
 TEST(ConfigValueTest, EnumRejectsUnknown) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto code = parser.get<Code>("bad");
@@ -119,8 +119,8 @@ TEST(ConfigValueTest, EnumRejectsUnknown) {
 }
 
 TEST(ConfigValueTest, CustomStructParses) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto point = parser.get<Point>("point");
@@ -130,8 +130,8 @@ TEST(ConfigValueTest, CustomStructParses) {
 }
 
 TEST(ConfigValueTest, FloatingPointRoundTrips) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
 
     const double value = 1.234567890123456;
     ASSERT_TRUE(parser.set<double>("d", value).isOk());
@@ -141,8 +141,8 @@ TEST(ConfigValueTest, FloatingPointRoundTrips) {
 }
 
 TEST(ConfigValueTest, ArrayElementKeepsPrecision) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto doubles = parser.get<std::vector<double>>("doubles");
@@ -153,8 +153,8 @@ TEST(ConfigValueTest, ArrayElementKeepsPrecision) {
 }
 
 TEST(ConfigValueTest, RejectsValueOutsideTargetRange) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     // 1e300 fits double but overflows float.
@@ -167,8 +167,8 @@ TEST(ConfigValueTest, RejectsValueOutsideTargetRange) {
 }
 
 TEST(ConfigValueTest, RejectsValueBelowTargetRange) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     // 1e-100 is nonzero but underflows float to 0.
@@ -181,8 +181,8 @@ TEST(ConfigValueTest, RejectsValueBelowTargetRange) {
 }
 
 TEST(ConfigValueTest, RejectsNonFiniteOnWrite) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
 
     EXPECT_TRUE(parser.set<double>("nan", std::numeric_limits<double>::quiet_NaN()).isErr());
     EXPECT_TRUE(parser.set<double>("inf", std::numeric_limits<double>::infinity()).isErr());
@@ -195,8 +195,8 @@ TEST(ConfigValueTest, RejectsNonFiniteOnWrite) {
 }
 
 TEST(ConfigValueTest, RejectsNonFiniteArrayElementOnWrite) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
 
     std::vector<double> values;
     values.push_back(1.5);

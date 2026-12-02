@@ -1,4 +1,4 @@
-#include "cscore/stdx/StringView.hpp"
+#include "bbcore/stdx/StringView.hpp"
 
 #include <gtest/gtest.h>
 
@@ -6,7 +6,7 @@
 #include <string>
 #include <unordered_set>
 
-using cscore::StringView;
+using bbcore::StringView;
 
 TEST(StringViewTest, DefaultIsEmpty) {
     StringView view;
@@ -158,10 +158,10 @@ TEST(StringViewTest, Rfind) {
 TEST(StringViewTest, HashAndUnorderedSet) {
     const StringView alpha("alpha");
     const StringView alphaCopy(alpha);
-    EXPECT_EQ(cscore::StringViewHash()(alpha), cscore::StringViewHash()(alphaCopy));
-    EXPECT_EQ(std::hash<StringView>()(alpha), cscore::StringViewHash()(alpha));
+    EXPECT_EQ(bbcore::StringViewHash()(alpha), bbcore::StringViewHash()(alphaCopy));
+    EXPECT_EQ(std::hash<StringView>()(alpha), bbcore::StringViewHash()(alpha));
 
-    std::unordered_set<StringView, cscore::StringViewHash> set;
+    std::unordered_set<StringView, bbcore::StringViewHash> set;
     set.insert(alpha);
     set.insert(StringView("beta"));
     EXPECT_EQ(2u, set.size());
@@ -176,7 +176,7 @@ TEST(StringViewTest, StreamInsertion) {
 }
 
 TEST(StringViewTest, UserDefinedLiteral) {
-    using namespace cscore::string_view_literals;
+    using namespace bbcore::string_view_literals;
     const StringView view = "literal"_sv;
     EXPECT_EQ(7u, view.size());
     EXPECT_EQ("literal", view.toString());

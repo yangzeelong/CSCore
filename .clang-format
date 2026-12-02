@@ -89,8 +89,8 @@ IncludeCategories:
   # Project headers
   - Regex: '^".*\.hpp"'
     Priority: 1
-  # cs-core framework
-  - Regex: '^<cscore/'
+  # bb-core framework
+  - Regex: '^<bbcore/'
     Priority: 2
   # C system headers
   - Regex: '^<[a-z_]+\.h>'

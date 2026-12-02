@@ -6,12 +6,12 @@ if(NOT ALL_BENCHMARK_SOURCES)
     return()
 endif()
 
-add_executable(cscore_benchmarks benchmark_main.cpp ${ALL_BENCHMARK_SOURCES})
-cscore_enable_warnings(cscore_benchmarks)
-target_link_libraries(cscore_benchmarks PRIVATE
-    cscore_stdx
-    cscore_collections
-    cscore_concurrency
+add_executable(bb-core-benchmarks benchmark_main.cpp ${ALL_BENCHMARK_SOURCES})
+bb_core_enable_warnings(bb-core-benchmarks)
+target_link_libraries(bb-core-benchmarks PRIVATE
+    bb-core-stdx
+    bb-core-collections
+    bb-core-concurrency
     benchmark::benchmark)
 
-add_test(NAME cscore_benchmarks COMMAND cscore_benchmarks)
+add_test(NAME bb-core-benchmarks COMMAND bb-core-benchmarks)

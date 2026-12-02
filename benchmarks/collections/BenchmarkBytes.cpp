@@ -1,6 +1,6 @@
 #include <benchmark/benchmark.h>
 
-#include <cscore/collections/Bytes.hpp>
+#include <bbcore/collections/Bytes.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -16,14 +16,14 @@ std::vector<std::uint8_t> MakePayload(std::int64_t size) {
 void BM_BytesCopy(benchmark::State& state) {
     const auto payload = MakePayload(state.range(0));
     for (auto _ : state) {
-        auto bytes = cscore::Bytes::Copy(payload.data(), payload.size());
+        auto bytes = bbcore::Bytes::Copy(payload.data(), payload.size());
         benchmark::DoNotOptimize(bytes);
     }
 }
 
 void BM_BytesClone(benchmark::State& state) {
     const auto payload = MakePayload(state.range(0));
-    const auto bytes = cscore::Bytes::Copy(payload.data(), payload.size());
+    const auto bytes = bbcore::Bytes::Copy(payload.data(), payload.size());
     for (auto _ : state) {
         auto clone = bytes.clone();
         benchmark::DoNotOptimize(clone);
@@ -32,7 +32,7 @@ void BM_BytesClone(benchmark::State& state) {
 
 void BM_BytesSlice(benchmark::State& state) {
     const auto payload = MakePayload(state.range(0));
-    const auto bytes = cscore::Bytes::Copy(payload.data(), payload.size());
+    const auto bytes = bbcore::Bytes::Copy(payload.data(), payload.size());
     const std::size_t half = bytes.size() / 2;
     for (auto _ : state) {
         auto slice = bytes.slice(half / 2, half);
@@ -43,7 +43,7 @@ void BM_BytesSlice(benchmark::State& state) {
 void BM_BytesMutFreeze(benchmark::State& state) {
     const auto payload = MakePayload(state.range(0));
     for (auto _ : state) {
-        cscore::BytesMut buffer = cscore::BytesMut::FromVector(payload);
+        bbcore::BytesMut buffer = bbcore::BytesMut::FromVector(payload);
         auto frozen = buffer.freeze();
         benchmark::DoNotOptimize(frozen);
     }

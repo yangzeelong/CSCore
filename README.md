@@ -1,15 +1,15 @@
-# cs-core (cs): Header-Only C++14 Foundation Library
+# BBCore (bb-core): Header-Only C++14 Foundation Library
 
-[![ci](https://github.com/yangzeelong/cs-core/actions/workflows/ci.yml/badge.svg)](https://github.com/yangzeelong/cs-core/actions/workflows/ci.yml)
+[![ci](https://github.com/yangzeelong/bb-core/actions/workflows/ci.yml/badge.svg)](https://github.com/yangzeelong/bb-core/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![C++_Version](https://img.shields.io/badge/C++-14%2B-blue.svg)]()
 
-**cs-core** (friends call it **cs**) is a header-only C++14 foundation library
+**BBCore** (repo `bb-core`, friends call it **BB**) is a header-only C++14 foundation library
 providing lightweight containers, utilities, type abstractions, concurrency
 primitives, a command-line parser (`cli/`) and a config parser (`config/`).
 Other C++14 projects consume it as a package.
-Everything lives in the `cscore::` namespace and installs with
-`find_package(cs-core CONFIG)`.
+Everything lives in the `bbcore::` namespace and installs with
+`find_package(bb-core CONFIG)`.
 
 The library is deliberately self-contained — it contains no framework runtime, no
 pipeline, no executor and no scheduling. Every component is usable on its own, so
@@ -22,25 +22,25 @@ never enter the installed package.
 
 The include tree mirrors the API groups — `stdx/`, `collections/`,
 `concurrency/`, `cli/`, `config/` — while the namespace stays flat
-(`cscore::`) and every header is included individually.
+(`bbcore::`) and every header is included individually.
 
 ### `stdx/` — Rust-inspired std extensions
 
-*   **Type-erased variant** — `cscore::Any` is a simplified, C++14-compatible
+*   **Type-erased variant** — `bbcore::Any` is a simplified, C++14-compatible
     `std::any`: typed lookup, deep copy on copy.
 *   **Rust-style optional** — `Optional<T>` uses manual placement construction with
     exception-safe `reset()`/assignment (global namespace on purpose, to match the
     interface it was originally extracted from).
 *   **Non-owning pointer view** — `ViewPtr<T>` is a zero-cost wrapper explicitly
     modelling "I don't own it", with `std::hash` support for unordered containers.
-*   **Non-owning string view** — `cscore::StringView` is a C++14 stand-in for
+*   **Non-owning string view** — `bbcore::StringView` is a C++14 stand-in for
     `std::string_view`: a constexpr-friendly view over any character buffer with
     substring, compare, find/rfind and prefix/suffix checks. It never allocates,
     keeps embedded NUL bytes, and provides `std::hash` plus an `_sv` literal.
-*   **Rust-style result** — `cscore::Result<T, E>` with a `Result<void, E>`
+*   **Rust-style result** — `bbcore::Result<T, E>` with a `Result<void, E>`
     specialization, `map` / `mapErr` / `andThen` / `unwrapOr`, plus a `Unit` type
     for empty payloads. C++14, no exceptions required.
-*   **Rust-style Cow** — `cscore::Cow<T>` is either borrowed or owned; reads
+*   **Rust-style Cow** — `bbcore::Cow<T>` is either borrowed or owned; reads
     are free and the first `toMut()` deep-copies, the same contract as
     `std::borrow::Cow`.
 *   **Lazy initialization** — `OnceCell<T>` initializes at most once through a
@@ -110,18 +110,18 @@ The include tree mirrors the API groups — `stdx/`, `collections/`,
 ### `config/` — configuration parsing
 
 *   **jsoncpp / yaml-cpp implementations** — `ConfigParserFactory::create(ConfigType::Json)`
-    returns a parser with one API for both. Define `CS_CONFIG_JSONCPP`
-    and/or `CS_CONFIG_YAMLCPP` to compile them in; both can be enabled
+    returns a parser with one API for both. Define `BB_CONFIG_JSONCPP`
+    and/or `BB_CONFIG_YAMLCPP` to compile them in; both can be enabled
     in the same application.
 *   **Custom implementations** — implement `IConfig` and register it under any
-    name with `CS_CONFIG_REGISTER("toml", MyTomlConfig)`, then use
+    name with `BB_CONFIG_REGISTER("toml", MyTomlConfig)`, then use
     `ConfigParserFactory::create("toml")`. No built-in implementation has to be
     compiled in, so a downstream project can ship its own format without
     pulling in jsoncpp / yaml-cpp.
 *   **Struct parsing** — register a struct with
-    `CS_CONFIG_SERDE(ServerConfig, host, port, CS_OPT(tls))`, then
+    `BB_CONFIG_SERDE(ServerConfig, host, port, BB_OPT(tls))`, then
     `parser.get<ServerConfig>("server")` / `parser.set<ServerConfig>("server", cfg)`
-    read and write it field by field. Fields are required by default; `CS_OPT`
+    read and write it field by field. Fields are required by default; `BB_OPT`
     marks optional ones.
 *   **Typed access** — `get<T>("a.b.c")`, `get<T>("list", 1)` for array elements,
     `getEnvFirst<T>("APP_PORT", "port")`, `getOr<T>("missing", 8080)`, `has("a.b")`;
@@ -144,7 +144,7 @@ First-party test and benchmark targets compile warnings-as-errors
 target itself stays free of these flags.
 
 The checked-in `examples/consumer/` project is a standalone downstream user: point it
-at an install prefix with `find_package(cs-core CONFIG)` — exactly what the CI does
+at an install prefix with `find_package(bb-core CONFIG)` — exactly what the CI does
 for every change:
 
 ```bash
@@ -165,23 +165,23 @@ the narrowest group you need, or on the umbrella target:
 
 | Target | Headers | Depends on |
 | --- | --- | --- |
-| `cscore::stdx` | `CompilerFeatures.hpp`, `stdx/*.hpp` | — |
-| `cscore::common` | `common/*.hpp` | — |
-| `cscore::collections` | `collections/*.hpp` | `cscore::stdx` |
-| `cscore::concurrency` | `concurrency/*.hpp` | `cscore::stdx` |
-| `cscore::cli` | `cli/*.hpp` | `cscore::stdx` |
-| `cscore::config` | `config/*.hpp` | `cscore::stdx`, `cscore::common` + jsoncpp / yaml-cpp |
-| `cscore::cscore` | all of the above except `config` (umbrella) | the four group targets |
+| `BB::Core::stdx` | `CompilerFeatures.hpp`, `stdx/*.hpp` | — |
+| `BB::Core::common` | `common/*.hpp` | — |
+| `BB::Core::collections` | `collections/*.hpp` | `BB::Core::stdx` |
+| `BB::Core::concurrency` | `concurrency/*.hpp` | `BB::Core::stdx` |
+| `BB::Core::cli` | `cli/*.hpp` | `BB::Core::stdx` |
+| `BB::Core::config` | `config/*.hpp` | `BB::Core::stdx`, `BB::Core::common` + jsoncpp / yaml-cpp |
+| `BB::Core` | all of the above except `config` (umbrella) | the group targets |
 
 ```cmake
-find_package(cs-core CONFIG REQUIRED)
+find_package(bb-core CONFIG REQUIRED)
 
-target_link_libraries(app PRIVATE cscore::stdx)        # only stdx
-target_link_libraries(app PRIVATE cscore::cscore)  # everything
+target_link_libraries(app PRIVATE BB::Core::stdx)   # only stdx
+target_link_libraries(app PRIVATE BB::Core)         # everything
 ```
 
-The in-tree build uses the same split: `cscore_tests` and
-`cscore_benchmarks` link the four group targets directly, so a broken
+The in-tree build uses the same split: `bb-core-tests` and
+`bb-core-benchmarks` link the group targets directly, so a broken
 include path or a missing dependency fails the build instead of hiding behind
 the umbrella.
 
@@ -189,37 +189,37 @@ the umbrella.
 `-DWITH_CONFIG_JSONCPP=ON` and/or `-DWITH_CONFIG_YAMLCPP=ON` for the built-in
 implementations (a project that only registers its own `IConfig` needs neither).
 The dependencies are fetched with `FetchContent` (`cmake/3rdparty/jsoncpp.cmake`,
-`cmake/3rdparty/yamlcpp.cmake`). `cscore::cscore` does not link
-`cscore::config`, so the umbrella stays dependency-free.
+`cmake/3rdparty/yamlcpp.cmake`). `BB::Core` does not link
+`BB::Core::config`, so the umbrella stays dependency-free.
 
 The installed package ships the config headers but not jsoncpp / yaml-cpp
 themselves, so a downstream project that uses the built-in implementations must
-provide those two libraries (and define `CS_CONFIG_JSONCPP` /
-`CS_CONFIG_YAMLCPP` itself). A project that registers only its own `IConfig`
+provide those two libraries (and define `BB_CONFIG_JSONCPP` /
+`BB_CONFIG_YAMLCPP` itself). A project that registers only its own `IConfig`
 needs neither.
 
 ## Repository Layout
 
 | Path | Contents |
 | --- | --- |
-| `include/cscore/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp` |
-| `include/cscore/common/` | Shared helpers: `StringUtils.hpp` (`toLower`, `trim`, `IntegerParser<T>`), `Env.hpp` (`getEnv`), `MacroExpand.hpp` (`CS_PASTE` up to 32 args) |
-| `include/cscore/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
-| `include/cscore/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
-| `include/cscore/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
-| `include/cscore/config/` | Configuration parsing: `ConfigParserFactory.hpp` (public entry), `IConfig.hpp` (config interface), `ConfigRegistry.hpp` (registry + macro), `ConfigSerde.hpp` (struct registration), `ConfigTypes.hpp`, `ConfigValue.hpp`, `detail/ConfigParser.hpp` (internal facade), `detail/KeyPath.hpp`, `detail/JsonConfig.hpp`, `detail/YamlConfig.hpp` |
-| `include/cscore/CompilerFeatures.hpp` | `CS_NODISCARD` feature shim shared by the headers |
+| `include/bbcore/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp` |
+| `include/bbcore/common/` | Shared helpers: `StringUtils.hpp` (`toLower`, `trim`, `IntegerParser<T>`), `Env.hpp` (`getEnv`), `MacroExpand.hpp` (`BB_PASTE` up to 32 args) |
+| `include/bbcore/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
+| `include/bbcore/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
+| `include/bbcore/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
+| `include/bbcore/config/` | Configuration parsing: `ConfigParserFactory.hpp` (public entry), `IConfig.hpp` (config interface), `ConfigRegistry.hpp` (registry + macro), `ConfigSerde.hpp` (struct registration), `ConfigTypes.hpp`, `ConfigValue.hpp`, `detail/ConfigParser.hpp` (internal facade), `detail/KeyPath.hpp`, `detail/JsonConfig.hpp`, `detail/YamlConfig.hpp` |
+| `include/bbcore/CompilerFeatures.hpp` | `BB_NODISCARD` feature shim shared by the headers |
 | `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`, `config/`) + `gtest_main.cpp` runner |
 | `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`stdx/`, `collections/`, `concurrency/`) |
-| `examples/consumer/` | Standalone downstream project: `find_package(cs-core CONFIG)` + install prefix |
-| `cmake/` | `include.cmake`, `Utils.cmake`, `Summary.cmake`, `3rdparty/*.cmake`, `cs-coreConfig.cmake.in` |
+| `examples/consumer/` | Standalone downstream project: `find_package(bb-core CONFIG)` + install prefix |
+| `cmake/` | `include.cmake`, `Utils.cmake`, `Summary.cmake`, `3rdparty/*.cmake`, `bb-coreConfig.cmake.in` |
 | `.github/workflows/ci.yml` | Linux (gcc, clang) and Windows (MSVC) build + test + install-consume + benchmark smoke; Linux sanitizer jobs (ASan+UBSan, TSan) |
 
 ## Testing & Benchmarking
 
 ```bash
 ctest --test-dir build --output-on-failure                            # 2 tests: unit tests + benchmarks
-./build/benchmarks/cscore_benchmarks --benchmark_min_time=0.05s   # standalone benchmark run
+./build/benchmarks/bb-core-benchmarks --benchmark_min_time=0.05s   # standalone benchmark run
 ```
 
 Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
@@ -232,7 +232,7 @@ Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
 `ConfigValueTest`, `ConfigSerdeTest`.
 Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into
-`cscore_tests`, so a new test file is picked up automatically.
+`bb-core-tests`, so a new test file is picked up automatically.
 
 Offline builds can reuse a local google benchmark source tree with
 `-DFETCHCONTENT_SOURCE_DIR_GOOGLEBENCHMARK=<googlebenchmark-src>` and a local
@@ -241,11 +241,11 @@ googletest tree with `-DFETCHCONTENT_SOURCE_DIR_GOOGLETEST=<googletest-src>`.
 ## Package
 
 `cmake --install build --prefix <dir>` installs
-`include/cscore/**/*.hpp` (headers keep their group sub-directories) and
-`lib/cmake/cs-core/cs-coreConfig.cmake`, which exports the umbrella
-`cscore::cscore` plus the per-group targets listed in
+`include/bbcore/**/*.hpp` (headers keep their group sub-directories) and
+`lib/cmake/bb-core/bb-coreConfig.cmake`, which exports the umbrella
+`BB::Core` plus the per-group targets listed in
 [CMake Targets](#cmake-targets). There is no third-party runtime dependency —
-the package is pure C++ headers, so a downstream `find_package(cs-core CONFIG)`
+the package is pure C++ headers, so a downstream `find_package(bb-core CONFIG)`
 pulls nothing extra.
 
 ## License

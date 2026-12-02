@@ -1,4 +1,4 @@
-#include <cscore/stdx/Cow.hpp>
+#include <bbcore/stdx/Cow.hpp>
 
 #include <gtest/gtest.h>
 
@@ -8,7 +8,7 @@
 
 TEST(CowTest, BorrowedReadsWithoutOwning) {
     const std::string source = "borrowed";
-    cscore::Cow<std::string> cow = cscore::Cow<std::string>::Borrowed(source);
+    bbcore::Cow<std::string> cow = bbcore::Cow<std::string>::Borrowed(source);
 
     EXPECT_TRUE(cow.isBorrowed());
     EXPECT_FALSE(cow.isOwned());
@@ -19,7 +19,7 @@ TEST(CowTest, BorrowedReadsWithoutOwning) {
 
 TEST(CowTest, ToMutDetachesBorrowedValue) {
     std::vector<int> source(4, 1);
-    auto cow = cscore::Cow<std::vector<int>>::Borrowed(source);
+    auto cow = bbcore::Cow<std::vector<int>>::Borrowed(source);
 
     cow.toMut()[0] = 42;
 
@@ -29,7 +29,7 @@ TEST(CowTest, ToMutDetachesBorrowedValue) {
 }
 
 TEST(CowTest, CopiedOwnedCowSharesUntilMutation) {
-    auto original = cscore::Cow<std::string>::Owned(std::string("shared"));
+    auto original = bbcore::Cow<std::string>::Owned(std::string("shared"));
     auto copy = original;
 
     EXPECT_EQ(original.get().c_str(), copy.get().c_str());
@@ -41,7 +41,7 @@ TEST(CowTest, CopiedOwnedCowSharesUntilMutation) {
 }
 
 TEST(CowTest, IntoOwnedMovesUniqueOwner) {
-    auto cow = cscore::Cow<std::string>::Owned(std::string("move me"));
+    auto cow = bbcore::Cow<std::string>::Owned(std::string("move me"));
 
     const std::string moved = cow.intoOwned();
 
@@ -49,7 +49,7 @@ TEST(CowTest, IntoOwnedMovesUniqueOwner) {
 }
 
 TEST(CowTest, IntoOwnedCopiesSharedOwner) {
-    auto original = cscore::Cow<std::string>::Owned(std::string("copy me"));
+    auto original = bbcore::Cow<std::string>::Owned(std::string("copy me"));
     auto copy = original;
 
     const std::string copied = copy.intoOwned();
@@ -60,7 +60,7 @@ TEST(CowTest, IntoOwnedCopiesSharedOwner) {
 
 TEST(CowTest, SharedKeepsOwnerAlive) {
     auto owner = std::make_shared<std::string>("owned elsewhere");
-    auto cow = cscore::Cow<std::string>::Shared(owner);
+    auto cow = bbcore::Cow<std::string>::Shared(owner);
 
     owner.reset();
 

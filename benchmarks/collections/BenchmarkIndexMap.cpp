@@ -1,6 +1,6 @@
 #include <benchmark/benchmark.h>
 
-#include <cscore/collections/IndexMap.hpp>
+#include <bbcore/collections/IndexMap.hpp>
 
 #include <unordered_map>
 
@@ -10,7 +10,7 @@ constexpr int kEntries = 128;
 
 void BM_IndexMapInsertLookup(benchmark::State& state) {
     for (auto _ : state) {
-        cscore::IndexMap<int, int> map;
+        bbcore::IndexMap<int, int> map;
         map.reserve(kEntries);
         for (int key = 0; key < kEntries; ++key) {
             map.insert(key, key * 2);
@@ -41,7 +41,7 @@ void BM_UnorderedMapInsertLookup(benchmark::State& state) {
 }
 
 void BM_IndexMapIterate(benchmark::State& state) {
-    cscore::IndexMap<int, int> map;
+    bbcore::IndexMap<int, int> map;
     for (int key = 0; key < kEntries; ++key) {
         map.insert(key, key);
     }

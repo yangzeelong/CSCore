@@ -1,4 +1,4 @@
-#include <cscore/stdx/ScopedGuard.hpp>
+#include <bbcore/stdx/ScopedGuard.hpp>
 
 #include <gtest/gtest.h>
 
@@ -7,7 +7,7 @@
 TEST(ScopedGuardTest, RunsOnScopeExit) {
     int calls = 0;
     {
-        auto guard = cscore::OnScopeExit([&calls] { ++calls; });
+        auto guard = bbcore::OnScopeExit([&calls] { ++calls; });
         EXPECT_EQ(0, calls);
         EXPECT_TRUE(guard.active());
     }
@@ -18,7 +18,7 @@ TEST(ScopedGuardTest, RunsOnScopeExit) {
 TEST(ScopedGuardTest, DismissPreventsCall) {
     int calls = 0;
     {
-        auto guard = cscore::OnScopeExit([&calls] { ++calls; });
+        auto guard = bbcore::OnScopeExit([&calls] { ++calls; });
         guard.dismiss();
         EXPECT_FALSE(guard.active());
     }
@@ -29,7 +29,7 @@ TEST(ScopedGuardTest, DismissPreventsCall) {
 TEST(ScopedGuardTest, MoveDisarmsSource) {
     int calls = 0;
     {
-        auto moved = cscore::OnScopeExit([&calls] { ++calls; });
+        auto moved = bbcore::OnScopeExit([&calls] { ++calls; });
         {
             auto receiver = std::move(moved);
             EXPECT_FALSE(moved.active());
@@ -44,9 +44,9 @@ TEST(ScopedGuardTest, MoveDisarmsSource) {
 TEST(ScopedGuardTest, NestedScopesRunInReverseOrder) {
     int calls = 0;
     {
-        auto outer = cscore::OnScopeExit([&calls] { calls = calls * 10 + 1; });
+        auto outer = bbcore::OnScopeExit([&calls] { calls = calls * 10 + 1; });
         {
-            auto inner = cscore::OnScopeExit([&calls] { calls = calls * 10 + 2; });
+            auto inner = bbcore::OnScopeExit([&calls] { calls = calls * 10 + 2; });
             (void)inner;
         }
         EXPECT_EQ(2, calls);

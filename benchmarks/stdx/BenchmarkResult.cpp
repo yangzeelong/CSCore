@@ -1,12 +1,12 @@
 #include <benchmark/benchmark.h>
 
-#include <cscore/stdx/Result.hpp>
+#include <bbcore/stdx/Result.hpp>
 
 #include <string>
 
 namespace {
 
-using IntResult = cscore::Result<int, std::string>;
+using IntResult = bbcore::Result<int, std::string>;
 
 void BM_ResultOk(benchmark::State& state) {
     for (auto _ : state) {

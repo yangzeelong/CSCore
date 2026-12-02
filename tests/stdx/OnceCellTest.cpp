@@ -1,4 +1,4 @@
-#include <cscore/stdx/OnceCell.hpp>
+#include <bbcore/stdx/OnceCell.hpp>
 
 #include <gtest/gtest.h>
 
@@ -8,7 +8,7 @@
 #include <vector>
 
 TEST(OnceCellTest, InitializesOnce) {
-    cscore::OnceCell<int> cell;
+    bbcore::OnceCell<int> cell;
 
     EXPECT_FALSE(cell.isInit());
     EXPECT_EQ(nullptr, cell.get());
@@ -29,7 +29,7 @@ TEST(OnceCellTest, InitializesOnce) {
 }
 
 TEST(OnceCellTest, TryInitReportsWinner) {
-    cscore::OnceCell<int> cell;
+    bbcore::OnceCell<int> cell;
 
     EXPECT_TRUE(cell.tryInit([] { return 1; }));
     EXPECT_FALSE(cell.tryInit([] { return 2; }));
@@ -37,7 +37,7 @@ TEST(OnceCellTest, TryInitReportsWinner) {
 }
 
 TEST(OnceCellTest, ConcurrentInitRunsFactoryOnce) {
-    cscore::OnceCell<int> cell;
+    bbcore::OnceCell<int> cell;
     std::atomic<int> calls(0);
 
     std::vector<std::thread> threads;
@@ -59,7 +59,7 @@ TEST(OnceCellTest, ConcurrentInitRunsFactoryOnce) {
 
 TEST(LazyTest, BuildsOnFirstUse) {
     int calls = 0;
-    cscore::Lazy<std::string> lazy([&calls] {
+    bbcore::Lazy<std::string> lazy([&calls] {
         ++calls;
         return std::string("built");
     });
@@ -73,7 +73,7 @@ TEST(LazyTest, BuildsOnFirstUse) {
 
 TEST(LazyTest, ConcurrentFirstUseBuildsOnce) {
     std::atomic<int> calls(0);
-    cscore::Lazy<int> lazy([&calls] {
+    bbcore::Lazy<int> lazy([&calls] {
         ++calls;
         return 99;
     });

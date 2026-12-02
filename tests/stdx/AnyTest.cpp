@@ -1,11 +1,11 @@
-#include "cscore/stdx/Any.hpp"
+#include "bbcore/stdx/Any.hpp"
 
 #include <gtest/gtest.h>
 
 #include <string>
 #include <utility>
 
-namespace cscore {
+namespace bbcore {
 namespace {
 
 TEST(AnyTest, DefaultConstructedIsEmpty) {
@@ -53,4 +53,4 @@ TEST(AnyTest, ConstAnyAllowsReadOnlyLookup) {
 }
 
 } // namespace
-} // namespace cscore
+} // namespace bbcore

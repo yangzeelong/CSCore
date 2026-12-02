@@ -1,4 +1,4 @@
-#include <cscore/stdx/Result.hpp>
+#include <bbcore/stdx/Result.hpp>
 
 #include <gtest/gtest.h>
 
@@ -8,7 +8,7 @@
 
 namespace {
 
-using IntResult = cscore::Result<int, std::string>;
+using IntResult = bbcore::Result<int, std::string>;
 
 } // namespace
 
@@ -124,7 +124,7 @@ TEST(ResultTest, AssignmentSwitchesState) {
 }
 
 TEST(ResultTest, SupportsMoveOnlyValues) {
-    using PointerResult = cscore::Result<std::unique_ptr<int>, int>;
+    using PointerResult = bbcore::Result<std::unique_ptr<int>, int>;
 
     PointerResult result = PointerResult::Ok(std::unique_ptr<int>(new int(7)));
 
@@ -137,7 +137,7 @@ TEST(ResultTest, SupportsMoveOnlyValues) {
 }
 
 TEST(ResultTest, VoidOkAndErr) {
-    using VoidResult = cscore::Result<void, std::string>;
+    using VoidResult = bbcore::Result<void, std::string>;
 
     VoidResult ok = VoidResult::Ok();
     EXPECT_TRUE(ok.isOk());
@@ -150,7 +150,7 @@ TEST(ResultTest, VoidOkAndErr) {
 }
 
 TEST(ResultTest, VoidMapProducesValue) {
-    using VoidResult = cscore::Result<void, std::string>;
+    using VoidResult = bbcore::Result<void, std::string>;
 
     auto mapped = VoidResult::Ok().map([] { return 3; });
 
@@ -164,7 +164,7 @@ TEST(ResultTest, VoidMapProducesValue) {
 }
 
 TEST(ResultTest, VoidAndThenChains) {
-    using VoidResult = cscore::Result<void, std::string>;
+    using VoidResult = bbcore::Result<void, std::string>;
 
     auto chained = VoidResult::Ok().andThen([] {
         return IntResult::Ok(41);

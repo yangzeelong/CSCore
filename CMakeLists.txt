@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
-project(cs-core VERSION 0.1.0 LANGUAGES CXX)
+project(bb-core VERSION 0.1.0 LANGUAGES CXX)
 
 # C++14 deliberately: every public header, test and benchmark targets the same
 # C++14 baseline, so downstream projects on C++14 can adopt the library as-is.
@@ -43,47 +43,47 @@ include("cmake/Utils.cmake")
 
 # The library is header-only. Each functional group gets its own INTERFACE
 # target so downstream projects can depend on just the headers they use; the
-# `cscore` target stays as the umbrella that links all of them.
+# `bb-core` target stays as the umbrella that links all of them.
 include(GNUInstallDirs)
 
-function(cscore_add_component name)
-    add_library(cscore_${name} INTERFACE)
-    add_library(cscore::${name} ALIAS cscore_${name})
-    # EXPORT_NAME makes the installed target cscore::<name> instead of
-    # cscore::cscore_<name>.
-    set_target_properties(cscore_${name} PROPERTIES EXPORT_NAME ${name})
-    target_include_directories(cscore_${name} INTERFACE
+function(bb_core_add_component name)
+    add_library(bb-core-${name} INTERFACE)
+    add_library(BB::Core::${name} ALIAS bb-core-${name})
+    # EXPORT_NAME makes the installed target BB::Core::<name> instead of
+    # BB::Core::bb-core-<name>.
+    set_target_properties(bb-core-${name} PROPERTIES EXPORT_NAME Core::${name})
+    target_include_directories(bb-core-${name} INTERFACE
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     )
 endfunction()
 
 # CompilerFeatures.hpp is the shared feature shim, so it travels with stdx.
-cscore_add_component(stdx)
-cscore_add_component(common)
-cscore_add_component(collections)
-cscore_add_component(concurrency)
-cscore_add_component(cli)
-cscore_add_component(config)
+bb_core_add_component(stdx)
+bb_core_add_component(common)
+bb_core_add_component(collections)
+bb_core_add_component(concurrency)
+bb_core_add_component(cli)
+bb_core_add_component(config)
 
 # Actual header dependencies: common is the dependency-free utility layer,
 # SlotMap uses Optional, the queues use Optional, the CLI parser uses
 # Any/Result/Config, and the config parser uses Result + common.
-target_link_libraries(cscore_collections INTERFACE cscore_stdx)
-target_link_libraries(cscore_concurrency INTERFACE cscore_stdx)
-target_link_libraries(cscore_cli INTERFACE cscore_stdx)
-target_link_libraries(cscore_config INTERFACE cscore_stdx cscore_common)
+target_link_libraries(bb-core-collections INTERFACE bb-core-stdx)
+target_link_libraries(bb-core-concurrency INTERFACE bb-core-stdx)
+target_link_libraries(bb-core-cli INTERFACE bb-core-stdx)
+target_link_libraries(bb-core-config INTERFACE bb-core-stdx bb-core-common)
 
-# Umbrella target: keeps cscore::cscore working for existing consumers.
-add_library(cscore INTERFACE)
-add_library(cscore::cscore ALIAS cscore)
-set_target_properties(cscore PROPERTIES EXPORT_NAME cscore)
-target_link_libraries(cscore INTERFACE
-    cscore_stdx
-    cscore_common
-    cscore_collections
-    cscore_concurrency
-    cscore_cli
+# Umbrella target: keeps BB::Core working for existing consumers.
+add_library(bb-core INTERFACE)
+add_library(BB::Core ALIAS bb-core)
+set_target_properties(bb-core PROPERTIES EXPORT_NAME Core)
+target_link_libraries(bb-core INTERFACE
+    bb-core-stdx
+    bb-core-common
+    bb-core-collections
+    bb-core-concurrency
+    bb-core-cli
 )
 
 if(WITH_TESTING)
@@ -97,47 +97,47 @@ endif()
 
 ### Install / package config
 #
-# Downstream projects find this package with find_package(cs-core CONFIG) and
-# link cscore::cscore. The headers are header-only with no third-party
-# runtime dependency.
+# Downstream projects find this package with find_package(bb-core CONFIG) and
+# link BB::Core. The headers are header-only with no third-party runtime
+# dependency.
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-set(CS_CORE_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/cs-core)
+set(BB_CORE_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/bb-core)
 
 install(TARGETS
-    cscore
-    cscore_stdx
-    cscore_common
-    cscore_collections
-    cscore_concurrency
-    cscore_cli
-    EXPORT cs-coreTargets)
+    bb-core
+    bb-core-stdx
+    bb-core-common
+    bb-core-collections
+    bb-core-concurrency
+    bb-core-cli
+    EXPORT bb-coreTargets)
 
 # The config target is only meaningful when the component is enabled.
 if(WITH_CONFIG)
-    install(TARGETS cscore_config EXPORT cs-coreTargets)
+    install(TARGETS bb-core-config EXPORT bb-coreTargets)
 endif()
 
-install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/cscore
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/bbcore
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-install(EXPORT cs-coreTargets
-    FILE cs-coreTargets.cmake
-    NAMESPACE cscore::
-    DESTINATION ${CS_CORE_CMAKE_INSTALL_DIR})
+install(EXPORT bb-coreTargets
+    FILE bb-coreTargets.cmake
+    NAMESPACE BB::
+    DESTINATION ${BB_CORE_CMAKE_INSTALL_DIR})
 
 configure_package_config_file(
-    cmake/cs-coreConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/cs-coreConfig.cmake
-    INSTALL_DESTINATION ${CS_CORE_CMAKE_INSTALL_DIR})
+    cmake/bb-coreConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/bb-coreConfig.cmake
+    INSTALL_DESTINATION ${BB_CORE_CMAKE_INSTALL_DIR})
 
 write_basic_package_version_file(
-    ${CMAKE_CURRENT_BINARY_DIR}/cs-coreConfigVersion.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/bb-coreConfigVersion.cmake
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion)
 
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/cs-coreConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/cs-coreConfigVersion.cmake
-    DESTINATION ${CS_CORE_CMAKE_INSTALL_DIR})
+    ${CMAKE_CURRENT_BINARY_DIR}/bb-coreConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/bb-coreConfigVersion.cmake
+    DESTINATION ${BB_CORE_CMAKE_INSTALL_DIR})

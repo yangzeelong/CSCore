@@ -1,4 +1,4 @@
-#include "cscore/concurrency/MpscQueue.hpp"
+#include "bbcore/concurrency/MpscQueue.hpp"
 
 #include <gtest/gtest.h>
 
@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <vector>
 
-using cscore::MpscQueue;
+using bbcore::MpscQueue;
 
 namespace {
 

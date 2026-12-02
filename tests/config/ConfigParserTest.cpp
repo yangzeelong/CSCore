@@ -1,4 +1,4 @@
-#include <cscore/config/ConfigParserFactory.hpp>
+#include <bbcore/config/ConfigParserFactory.hpp>
 
 #include <gtest/gtest.h>
 
@@ -18,7 +18,7 @@ struct Clazz {
 
 } // namespace
 
-namespace cscore {
+namespace bbcore {
 namespace config {
 
 // Downstream customization point: teach the parser about Clazz.
@@ -32,16 +32,16 @@ struct ConfigValue<Clazz> {
 };
 
 } // namespace config
-} // namespace cscore
+} // namespace bbcore
 
 namespace {
 
-using cscore::Result;
-using cscore::config::ConfigNodeType;
-using cscore::config::ConfigParser;
-using cscore::config::ConfigParserFactory;
-using cscore::config::IConfig;
-using cscore::config::ConfigStatus;
+using bbcore::Result;
+using bbcore::config::ConfigNodeType;
+using bbcore::config::ConfigParser;
+using bbcore::config::ConfigParserFactory;
+using bbcore::config::IConfig;
+using bbcore::config::ConfigStatus;
 
 // A downstream-style config: it proves a custom implementation can be
 // registered and used even when no built-in one is compiled in.
@@ -97,7 +97,7 @@ private:
     std::map<std::string, std::string> m_values;
 };
 
-CS_CONFIG_REGISTER("memory", MemoryConfig)
+BB_CONFIG_REGISTER("memory", MemoryConfig)
 
 } // namespace
 
@@ -110,11 +110,11 @@ TEST(ConfigParserTest, CustomConfigCanBeRegistered) {
     EXPECT_FALSE(parser.has("missing"));
 }
 
-#if defined(CS_CONFIG_JSONCPP) || defined(CS_CONFIG_YAMLCPP)
+#if defined(BB_CONFIG_JSONCPP) || defined(BB_CONFIG_YAMLCPP)
 
 namespace {
 
-#if defined(CS_CONFIG_JSONCPP)
+#if defined(BB_CONFIG_JSONCPP)
 const char* kSample = R"({
   "a": { "b": 42 },
   "list": [1, 2, 3],
@@ -123,8 +123,8 @@ const char* kSample = R"({
 })";
 const char* kInvalid = "{ invalid json";
 const char* kFileExtension = "json";
-constexpr cscore::config::ConfigType kType = cscore::config::ConfigType::Json;
-#elif defined(CS_CONFIG_YAMLCPP)
+constexpr bbcore::config::ConfigType kType = bbcore::config::ConfigType::Json;
+#elif defined(BB_CONFIG_YAMLCPP)
 const char* kSample = R"(
 a:
   b: 42
@@ -137,9 +137,9 @@ port: 8080
 )";
 const char* kInvalid = "a: [1, 2";
 const char* kFileExtension = "yaml";
-constexpr cscore::config::ConfigType kType = cscore::config::ConfigType::Yaml;
+constexpr bbcore::config::ConfigType kType = bbcore::config::ConfigType::Yaml;
 #else
-#error "define CS_CONFIG_JSONCPP or CS_CONFIG_YAMLCPP"
+#error "define BB_CONFIG_JSONCPP or BB_CONFIG_YAMLCPP"
 #endif
 
 void setEnv(const char* name, const char* value) {
@@ -167,7 +167,7 @@ std::string tempPath(const char* suffix) {
 } // namespace
 
 TEST(ConfigParserTest, ParsesNestedValue) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto value = parser.get<int>("a.b");
@@ -176,7 +176,7 @@ TEST(ConfigParserTest, ParsesNestedValue) {
 }
 
 TEST(ConfigParserTest, ParsesArrays) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto list = parser.get<std::vector<int>>("list");
@@ -185,7 +185,7 @@ TEST(ConfigParserTest, ParsesArrays) {
 }
 
 TEST(ConfigParserTest, ReadsArrayElementByIndex) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto second = parser.get<int>("list", 1);
@@ -197,7 +197,7 @@ TEST(ConfigParserTest, ReadsArrayElementByIndex) {
 }
 
 TEST(ConfigParserTest, CustomTypeFromScalar) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto clazz = parser.get<Clazz>("name");
@@ -206,16 +206,16 @@ TEST(ConfigParserTest, CustomTypeFromScalar) {
 }
 
 TEST(ConfigParserTest, ReportsMissingKey) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto missing = parser.get<int>("missing");
     ASSERT_TRUE(missing.isErr());
-    EXPECT_EQ(cscore::config::ConfigStatus::Code::KeyNotFound, missing.error().code);
+    EXPECT_EQ(bbcore::config::ConfigStatus::Code::KeyNotFound, missing.error().code);
 }
 
 TEST(ConfigParserTest, GetOrFallsBack) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     EXPECT_EQ(8080, parser.getOr<int>("missing", 8080));
@@ -223,31 +223,31 @@ TEST(ConfigParserTest, GetOrFallsBack) {
 }
 
 TEST(ConfigParserTest, ReportsTypeMismatch) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto value = parser.get<int>("name");
     ASSERT_TRUE(value.isErr());
-    EXPECT_EQ(cscore::config::ConfigStatus::Code::TypeMismatch, value.error().code);
+    EXPECT_EQ(bbcore::config::ConfigStatus::Code::TypeMismatch, value.error().code);
 }
 
 TEST(ConfigParserTest, EnvFirstOverridesFile) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
-    setEnv("CS_CONFIG_TEST_PORT", "9090");
-    auto fromEnv = parser.getEnvFirst<int>("CS_CONFIG_TEST_PORT", "port");
+    setEnv("BB_CONFIG_TEST_PORT", "9090");
+    auto fromEnv = parser.getEnvFirst<int>("BB_CONFIG_TEST_PORT", "port");
     ASSERT_TRUE(fromEnv.isOk());
     EXPECT_EQ(9090, fromEnv.value());
 
-    unsetEnv("CS_CONFIG_TEST_PORT");
-    auto fromFile = parser.getEnvFirst<int>("CS_CONFIG_TEST_PORT", "port");
+    unsetEnv("BB_CONFIG_TEST_PORT");
+    auto fromFile = parser.getEnvFirst<int>("BB_CONFIG_TEST_PORT", "port");
     ASSERT_TRUE(fromFile.isOk());
     EXPECT_EQ(8080, fromFile.value());
 }
 
 TEST(ConfigParserTest, HasChecksNestedPath) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     EXPECT_TRUE(parser.has("a.b"));
@@ -255,25 +255,25 @@ TEST(ConfigParserTest, HasChecksNestedPath) {
 }
 
 TEST(ConfigParserTest, BothImplementationsAvailable) {
-#if defined(CS_CONFIG_JSONCPP) && defined(CS_CONFIG_YAMLCPP)
-    cscore::config::ConfigParser jsonParser =
-        cscore::config::ConfigParserFactory::create(cscore::config::ConfigType::Json);
-    cscore::config::ConfigParser yamlParser =
-        cscore::config::ConfigParserFactory::create(cscore::config::ConfigType::Yaml);
+#if defined(BB_CONFIG_JSONCPP) && defined(BB_CONFIG_YAMLCPP)
+    bbcore::config::ConfigParser jsonParser =
+        bbcore::config::ConfigParserFactory::create(bbcore::config::ConfigType::Json);
+    bbcore::config::ConfigParser yamlParser =
+        bbcore::config::ConfigParserFactory::create(bbcore::config::ConfigType::Yaml);
     EXPECT_TRUE(jsonParser.parseString("{\"a\": 1}").isOk());
     EXPECT_TRUE(yamlParser.parseString("a: 1\n").isOk());
 #endif
 }
 
 TEST(ConfigParserTest, SetAndSaveRoundTrips) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
     ASSERT_TRUE(parser.set<int>("port", 9090).isOk());
 
     const std::string path = tempPath("roundtrip");
     ASSERT_TRUE(parser.save(path).isOk());
 
-    cscore::config::ConfigParser reloaded = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser reloaded = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(reloaded.parseFile(path).isOk());
     auto value = reloaded.get<int>("port");
     ASSERT_TRUE(value.isOk());
@@ -283,7 +283,7 @@ TEST(ConfigParserTest, SetAndSaveRoundTrips) {
 }
 
 TEST(ConfigParserTest, SetCreatesMissingKeys) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     ASSERT_TRUE(parser.set<int>("brandNew", 7).isOk());
@@ -294,14 +294,14 @@ TEST(ConfigParserTest, SetCreatesMissingKeys) {
 }
 
 TEST(ConfigParserTest, SetBeforeParseCreatesDocument) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
 
     ASSERT_TRUE(parser.set<int>("port", 1234).isOk());
     EXPECT_EQ(1234, parser.getOr<int>("port", 0));
 }
 
 TEST(ConfigParserTest, SetVectorRoundTrips) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     ASSERT_TRUE(parser.set<std::vector<int>>("nums", std::vector<int>{4, 5, 6}).isOk());
@@ -311,26 +311,26 @@ TEST(ConfigParserTest, SetVectorRoundTrips) {
 }
 
 TEST(ConfigParserTest, ElementAccessRejectsNonArray) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto value = parser.get<int>("name", 0);
     ASSERT_TRUE(value.isErr());
-    EXPECT_EQ(cscore::config::ConfigStatus::Code::TypeMismatch, value.error().code);
+    EXPECT_EQ(bbcore::config::ConfigStatus::Code::TypeMismatch, value.error().code);
 }
 
 TEST(ConfigParserTest, ReportsFileNotFound) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     auto result = parser.parseFile("definitely_missing_config_file");
     ASSERT_TRUE(result.isErr());
-    EXPECT_EQ(cscore::config::ConfigStatus::Code::FileNotFound, result.error().code);
+    EXPECT_EQ(bbcore::config::ConfigStatus::Code::FileNotFound, result.error().code);
 }
 
 TEST(ConfigParserTest, ReportsParseError) {
-    cscore::config::ConfigParser parser = cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser = bbcore::config::ConfigParserFactory::create(kType);
     auto result = parser.parseString(kInvalid);
     ASSERT_TRUE(result.isErr());
-    EXPECT_EQ(cscore::config::ConfigStatus::Code::ParseError, result.error().code);
+    EXPECT_EQ(bbcore::config::ConfigStatus::Code::ParseError, result.error().code);
 }
 
 #endif

@@ -1,6 +1,6 @@
-#if defined(CS_CONFIG_JSONCPP) || defined(CS_CONFIG_YAMLCPP)
+#if defined(BB_CONFIG_JSONCPP) || defined(BB_CONFIG_YAMLCPP)
 
-#include <cscore/config/ConfigParserFactory.hpp>
+#include <bbcore/config/ConfigParserFactory.hpp>
 
 #include <gtest/gtest.h>
 
@@ -8,7 +8,7 @@
 
 namespace {
 
-#if defined(CS_CONFIG_JSONCPP)
+#if defined(BB_CONFIG_JSONCPP)
 const char* kSample = R"({
   "name": "bob",
   "port": 8080
@@ -21,8 +21,8 @@ const char* kNested = R"({
   "name": "bob",
   "inner": { "port": 9000 }
 })";
-constexpr cscore::config::ConfigType kType = cscore::config::ConfigType::Json;
-#elif defined(CS_CONFIG_YAMLCPP)
+constexpr bbcore::config::ConfigType kType = bbcore::config::ConfigType::Json;
+#elif defined(BB_CONFIG_YAMLCPP)
 const char* kSample = R"(
 name: bob
 port: 8080
@@ -36,9 +36,9 @@ name: bob
 inner:
   port: 9000
 )";
-constexpr cscore::config::ConfigType kType = cscore::config::ConfigType::Yaml;
+constexpr bbcore::config::ConfigType kType = bbcore::config::ConfigType::Yaml;
 #else
-#error "define CS_CONFIG_JSONCPP or CS_CONFIG_YAMLCPP"
+#error "define BB_CONFIG_JSONCPP or BB_CONFIG_YAMLCPP"
 #endif
 
 struct InnerConfig {
@@ -72,21 +72,21 @@ struct BigConfig {
 
 } // namespace
 
-CS_CONFIG_SERDE(ServerConfig, name, port)
-CS_CONFIG_SERDE(OptionalConfig, name, CS_OPT(missing))
-CS_CONFIG_SERDE(RequiredConfig, name, missing)
-CS_CONFIG_SERDE(InnerConfig, port)
-CS_CONFIG_SERDE(OuterConfig, name, inner)
-CS_CONFIG_SERDE(BigConfig, CS_OPT(f0), CS_OPT(f1), CS_OPT(f2), CS_OPT(f3), CS_OPT(f4),
-                CS_OPT(f5), CS_OPT(f6), CS_OPT(f7), CS_OPT(f8), CS_OPT(f9), CS_OPT(f10),
-                CS_OPT(f11), CS_OPT(f12), CS_OPT(f13), CS_OPT(f14), CS_OPT(f15), CS_OPT(f16),
-                CS_OPT(f17), CS_OPT(f18), CS_OPT(f19), CS_OPT(f20), CS_OPT(f21), CS_OPT(f22),
-                CS_OPT(f23), CS_OPT(f24), CS_OPT(f25), CS_OPT(f26), CS_OPT(f27), CS_OPT(f28),
-                CS_OPT(f29), CS_OPT(f30), CS_OPT(f31))
+BB_CONFIG_SERDE(ServerConfig, name, port)
+BB_CONFIG_SERDE(OptionalConfig, name, BB_OPT(missing))
+BB_CONFIG_SERDE(RequiredConfig, name, missing)
+BB_CONFIG_SERDE(InnerConfig, port)
+BB_CONFIG_SERDE(OuterConfig, name, inner)
+BB_CONFIG_SERDE(BigConfig, BB_OPT(f0), BB_OPT(f1), BB_OPT(f2), BB_OPT(f3), BB_OPT(f4),
+                BB_OPT(f5), BB_OPT(f6), BB_OPT(f7), BB_OPT(f8), BB_OPT(f9), BB_OPT(f10),
+                BB_OPT(f11), BB_OPT(f12), BB_OPT(f13), BB_OPT(f14), BB_OPT(f15), BB_OPT(f16),
+                BB_OPT(f17), BB_OPT(f18), BB_OPT(f19), BB_OPT(f20), BB_OPT(f21), BB_OPT(f22),
+                BB_OPT(f23), BB_OPT(f24), BB_OPT(f25), BB_OPT(f26), BB_OPT(f27), BB_OPT(f28),
+                BB_OPT(f29), BB_OPT(f30), BB_OPT(f31))
 
 TEST(ConfigSerdeTest, ParsesStruct) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto cfg = parser.get<ServerConfig>("");
@@ -96,8 +96,8 @@ TEST(ConfigSerdeTest, ParsesStruct) {
 }
 
 TEST(ConfigSerdeTest, WritesStruct) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     ServerConfig cfg;
@@ -109,8 +109,8 @@ TEST(ConfigSerdeTest, WritesStruct) {
 }
 
 TEST(ConfigSerdeTest, OptionalFieldKeepsDefault) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto cfg = parser.get<OptionalConfig>("");
@@ -120,8 +120,8 @@ TEST(ConfigSerdeTest, OptionalFieldKeepsDefault) {
 }
 
 TEST(ConfigSerdeTest, MissingRequiredFieldFails) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto cfg = parser.get<RequiredConfig>("");
@@ -129,8 +129,8 @@ TEST(ConfigSerdeTest, MissingRequiredFieldFails) {
 }
 
 TEST(ConfigSerdeTest, Expands32Fields) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto cfg = parser.get<BigConfig>("");
@@ -140,8 +140,8 @@ TEST(ConfigSerdeTest, Expands32Fields) {
 }
 
 TEST(ConfigSerdeTest, ParsesNestedStruct) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kNested).isOk());
 
     auto cfg = parser.get<OuterConfig>("");
@@ -151,13 +151,13 @@ TEST(ConfigSerdeTest, ParsesNestedStruct) {
 }
 
 TEST(ConfigSerdeTest, OptionalFieldStillRejectsTypeMismatch) {
-    cscore::config::ConfigParser parser =
-        cscore::config::ConfigParserFactory::create(kType);
+    bbcore::config::ConfigParser parser =
+        bbcore::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kBadOptional).isOk());
 
     auto cfg = parser.get<OptionalConfig>("");
     ASSERT_TRUE(cfg.isErr());
-    EXPECT_EQ(cscore::config::ConfigStatus::Code::TypeMismatch, cfg.error().code);
+    EXPECT_EQ(bbcore::config::ConfigStatus::Code::TypeMismatch, cfg.error().code);
 }
 
 #endif

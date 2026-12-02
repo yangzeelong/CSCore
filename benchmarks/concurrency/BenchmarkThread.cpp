@@ -1,4 +1,4 @@
-#include "cscore/concurrency/Thread.hpp"
+#include "bbcore/concurrency/Thread.hpp"
 
 #include <benchmark/benchmark.h>
 
@@ -6,7 +6,7 @@
 
 static void BM_ThreadStartJoin(benchmark::State& state) {
     for (auto _ : state) {
-        cscore::Thread worker([] {});
+        bbcore::Thread worker([] {});
         worker.join();
     }
 }
@@ -22,14 +22,14 @@ BENCHMARK(BM_StdThreadStartJoin);
 
 static void BM_ScopedThreadStartJoin(benchmark::State& state) {
     for (auto _ : state) {
-        cscore::ScopedThread worker([] {});
+        bbcore::ScopedThread worker([] {});
     }
 }
 BENCHMARK(BM_ScopedThreadStartJoin);
 
 static void BM_ThreadHardwareConcurrency(benchmark::State& state) {
     for (auto _ : state) {
-        unsigned count = cscore::Thread::hardwareConcurrency();
+        unsigned count = bbcore::Thread::hardwareConcurrency();
         benchmark::DoNotOptimize(count);
     }
 }
