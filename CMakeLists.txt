@@ -14,6 +14,9 @@ set(INSTALL_ROOT ${PROJECT_ROOT}/install)
 ### Options
 option(WITH_TESTING "Enable testing (googletest)" ON)
 option(WITH_BENCHMARK "Enable benchmark (google benchmark)" ON)
+option(WITH_CONFIG "Enable the config component (jsoncpp / yaml-cpp implementations)" OFF)
+option(WITH_CONFIG_JSONCPP "Enable the jsoncpp implementation for config" OFF)
+option(WITH_CONFIG_YAMLCPP "Enable the yaml-cpp implementation for config" OFF)
 
 if(NOT DEFINED CMAKE_BUILD_TYPE)
     message(STATUS "No build type specified, defaulting to Release")
@@ -57,21 +60,26 @@ endfunction()
 
 # Config.hpp is the shared feature shim, so it travels with stdx.
 containers_add_component(stdx)
+containers_add_component(common)
 containers_add_component(collections)
 containers_add_component(concurrency)
 containers_add_component(cli)
+containers_add_component(config)
 
-# Actual header dependencies: SlotMap uses Optional, the queues use Optional,
-# and the CLI parser uses Any/Result/Config.
+# Actual header dependencies: common is the dependency-free utility layer,
+# SlotMap uses Optional, the queues use Optional, the CLI parser uses
+# Any/Result/Config, and the config parser uses Result + common.
 target_link_libraries(containers_collections INTERFACE containers_stdx)
 target_link_libraries(containers_concurrency INTERFACE containers_stdx)
 target_link_libraries(containers_cli INTERFACE containers_stdx)
+target_link_libraries(containers_config INTERFACE containers_stdx containers_common)
 
 # Umbrella target: keeps Containers::containers working for existing consumers.
 add_library(containers INTERFACE)
 add_library(Containers::containers ALIAS containers)
 target_link_libraries(containers INTERFACE
     containers_stdx
+    containers_common
     containers_collections
     containers_concurrency
     containers_cli
@@ -99,10 +107,16 @@ set(CONTAINERS_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/Containers)
 install(TARGETS
     containers
     containers_stdx
+    containers_common
     containers_collections
     containers_concurrency
     containers_cli
     EXPORT containersTargets)
+
+# The config target is only meaningful when the component is enabled.
+if(WITH_CONFIG)
+    install(TARGETS containers_config EXPORT containersTargets)
+endif()
 
 install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/containers
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})

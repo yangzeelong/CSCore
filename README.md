@@ -6,8 +6,9 @@
 
 **Containers** (friends call it **cs**) is a header-only C++14 library of
 Rust-inspired `std` extensions (`stdx/`), general-purpose containers
-(`collections/`), concurrency primitives (`concurrency/`) and a command-line
-parser (`cli/`). Other C++14 projects consume it as a package.
+(`collections/`), concurrency primitives (`concurrency/`), a command-line
+parser (`cli/`) and a config parser (`config/`). Other C++14 projects consume
+it as a package.
 Everything lives in the `containers::` namespace and installs with
 `find_package(Containers CONFIG)`.
 
@@ -21,8 +22,8 @@ never enter the installed package.
 ## Features
 
 The include tree mirrors the API groups — `stdx/`, `collections/`,
-`concurrency/`, `cli/` — while the namespace stays flat (`containers::`) and every
-header is included individually.
+`concurrency/`, `cli/`, `config/` — while the namespace stays flat
+(`containers::`) and every header is included individually.
 
 ### `stdx/` — Rust-inspired std extensions
 
@@ -107,6 +108,30 @@ header is included individually.
 *   **Supported syntax** — `--name value`, `--name=value`, `-n value`, `-nvalue`,
     `-n=value`, combined short flags (`-vq`), `--` and an automatic `--help`.
 
+### `config/` — configuration parsing
+
+*   **jsoncpp / yaml-cpp implementations** — `ConfigParserFactory::create(ConfigType::Json)`
+    returns a parser with one API for both. Define `CS_CONFIG_JSONCPP`
+    and/or `CS_CONFIG_YAMLCPP` to compile them in; both can be enabled
+    in the same application.
+*   **Custom implementations** — implement `IConfig` and register it under any
+    name with `CS_CONFIG_REGISTER("toml", MyTomlConfig)`, then use
+    `ConfigParserFactory::create("toml")`. No built-in implementation has to be
+    compiled in, so a downstream project can ship its own format without
+    pulling in jsoncpp / yaml-cpp.
+*   **Struct parsing** — register a struct with
+    `CS_CONFIG_SERDE(ServerConfig, host, port, CS_OPT(tls))`, then
+    `parser.get<ServerConfig>("server")` / `parser.set<ServerConfig>("server", cfg)`
+    read and write it field by field. Fields are required by default; `CS_OPT`
+    marks optional ones.
+*   **Typed access** — `get<T>("a.b.c")`, `get<T>("list", 1)` for array elements,
+    `getEnvFirst<T>("APP_PORT", "port")`, `getOr<T>("missing", 8080)`, `has("a.b")`;
+    nested paths are supported.
+*   **Custom types** — `ConfigValue<T>` is the customization point (string, bool,
+    integers, floating point, `vector<T>`, or your own type).
+*   **Write-back** — `set<T>(key, value)` + `save(path)`; node types are preserved
+    so numbers are not written as strings.
+
 ## Quick Start
 
 ```bash
@@ -142,10 +167,12 @@ the narrowest group you need, or on the umbrella target:
 | Target | Headers | Depends on |
 | --- | --- | --- |
 | `Containers::stdx` | `Config.hpp`, `stdx/*.hpp` | — |
+| `Containers::common` | `common/*.hpp` | — |
 | `Containers::collections` | `collections/*.hpp` | `Containers::stdx` |
 | `Containers::concurrency` | `concurrency/*.hpp` | `Containers::stdx` |
 | `Containers::cli` | `cli/*.hpp` | `Containers::stdx` |
-| `Containers::containers` | all of the above (umbrella) | the four group targets |
+| `Containers::config` | `config/*.hpp` | `Containers::stdx`, `Containers::common` + jsoncpp / yaml-cpp |
+| `Containers::containers` | all of the above except `config` (umbrella) | the four group targets |
 
 ```cmake
 find_package(Containers CONFIG REQUIRED)
@@ -159,16 +186,31 @@ The in-tree build uses the same split: `containers_tests` and
 include path or a missing dependency fails the build instead of hiding behind
 the umbrella.
 
+`config/` is opt-in. Configure with `-DWITH_CONFIG=ON`; add
+`-DWITH_CONFIG_JSONCPP=ON` and/or `-DWITH_CONFIG_YAMLCPP=ON` for the built-in
+implementations (a project that only registers its own `IConfig` needs neither).
+The dependencies are fetched with `FetchContent` (`cmake/3rdparty/jsoncpp.cmake`,
+`cmake/3rdparty/yamlcpp.cmake`). `Containers::containers` does not link
+`Containers::config`, so the umbrella stays dependency-free.
+
+The installed package ships the config headers but not jsoncpp / yaml-cpp
+themselves, so a downstream project that uses the built-in implementations must
+provide those two libraries (and define `CS_CONFIG_JSONCPP` /
+`CS_CONFIG_YAMLCPP` itself). A project that registers only its own `IConfig`
+needs neither.
+
 ## Repository Layout
 
 | Path | Contents |
 | --- | --- |
 | `include/containers/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp` |
+| `include/containers/common/` | Shared helpers: `StringUtils.hpp` (`toLower`, `trim`, `IntegerParser<T>`), `Env.hpp` (`getEnv`), `MacroExpand.hpp` (`CS_PASTE` up to 32 args) |
 | `include/containers/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
 | `include/containers/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
 | `include/containers/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
+| `include/containers/config/` | Configuration parsing: `ConfigParserFactory.hpp` (public entry), `IConfig.hpp` (config interface), `ConfigRegistry.hpp` (registry + macro), `ConfigSerde.hpp` (struct registration), `ConfigTypes.hpp`, `ConfigValue.hpp`, `detail/ConfigParser.hpp` (internal facade), `detail/KeyPath.hpp`, `detail/JsonConfig.hpp`, `detail/YamlConfig.hpp` |
 | `include/containers/Config.hpp` | `CS_NODISCARD` feature shim shared by the headers |
-| `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`) + `gtest_main.cpp` runner |
+| `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`, `config/`) + `gtest_main.cpp` runner |
 | `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`stdx/`, `collections/`, `concurrency/`) |
 | `examples/consumer/` | Standalone downstream project: `find_package(Containers CONFIG)` + install prefix |
 | `cmake/` | `include.cmake`, `Utils.cmake`, `Summary.cmake`, `3rdparty/*.cmake`, `ContainersConfig.cmake.in` |
@@ -187,7 +229,9 @@ Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
 `BytesMutTest`, `BitFlagsTest`, `NonZeroTest`, `SmallVecTest`,
 `AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `SharedStrTest`,
 `IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`,
-`CommandParserTest`, `CommandValueTest`, `CommandArgsTest`. Test sources
+`CommandParserTest`, `CommandValueTest`, `CommandArgsTest`, `ConfigParserTest`,
+`ConfigValueTest`, `ConfigSerdeTest`.
+Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into
 `containers_tests`, so a new test file is picked up automatically.
 
