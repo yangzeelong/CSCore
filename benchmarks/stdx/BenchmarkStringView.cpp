@@ -1,4 +1,4 @@
-#include "containers/stdx/StringView.hpp"
+#include "cscore/stdx/StringView.hpp"
 
 #include <benchmark/benchmark.h>
 
@@ -15,8 +15,8 @@ static void BM_StringViewCompare(benchmark::State& state) {
     const std::string left = MakeText(static_cast<std::size_t>(state.range(0)), 'x');
     std::string right = left;
     right.back() = 'y';
-    const containers::StringView leftView(left);
-    const containers::StringView rightView(right);
+    const cs::StringView leftView(left);
+    const cs::StringView rightView(right);
 
     for (auto _ : state) {
         int result = leftView.compare(rightView);
@@ -39,7 +39,7 @@ BENCHMARK(BM_StdStringCompare)->Arg(16)->Arg(256);
 
 static void BM_StringViewFindChar(benchmark::State& state) {
     const std::string text = MakeText(static_cast<std::size_t>(state.range(0)), 'x');
-    const containers::StringView view(text);
+    const cs::StringView view(text);
 
     for (auto _ : state) {
         std::size_t result = view.find('x', 8);
@@ -60,10 +60,10 @@ BENCHMARK(BM_StdStringFindChar)->Arg(16)->Arg(256);
 
 static void BM_StringViewSubstr(benchmark::State& state) {
     const std::string text = MakeText(static_cast<std::size_t>(state.range(0)), 'x');
-    const containers::StringView view(text);
+    const cs::StringView view(text);
 
     for (auto _ : state) {
-        containers::StringView result = view.substr(1, view.size() - 1);
+        cs::StringView result = view.substr(1, view.size() - 1);
         benchmark::DoNotOptimize(result);
     }
 }
@@ -83,7 +83,7 @@ static void BM_StringViewConstructFromString(benchmark::State& state) {
     const std::string text = MakeText(static_cast<std::size_t>(state.range(0)), 'x');
 
     for (auto _ : state) {
-        containers::StringView result(text);
+        cs::StringView result(text);
         benchmark::DoNotOptimize(result);
     }
 }

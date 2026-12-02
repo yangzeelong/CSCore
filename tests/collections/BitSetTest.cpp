@@ -1,11 +1,11 @@
-#include "containers/collections/BitSet.hpp"
+#include "cscore/collections/BitSet.hpp"
 
 #include <gtest/gtest.h>
 
 #include <cstddef>
 #include <vector>
 
-using containers::BitSet;
+using cs::BitSet;
 
 TEST(BitSetTest, DefaultIsEmpty) {
     BitSet bits;

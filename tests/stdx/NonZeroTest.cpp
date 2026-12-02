@@ -1,17 +1,17 @@
-#include <containers/stdx/NonZero.hpp>
+#include <cscore/stdx/NonZero.hpp>
 
 #include <gtest/gtest.h>
 
 #include <cstdint>
 
 TEST(NonZeroTest, TryNewRejectsZero) {
-    const auto value = containers::NonZeroU32::TryNew(0);
+    const auto value = cs::NonZeroU32::TryNew(0);
 
     EXPECT_FALSE(value.hasValue());
 }
 
 TEST(NonZeroTest, TryNewKeepsValue) {
-    const auto value = containers::NonZeroU32::TryNew(7);
+    const auto value = cs::NonZeroU32::TryNew(7);
 
     ASSERT_TRUE(value.hasValue());
     EXPECT_EQ(7u, value.value().get());
@@ -19,9 +19,9 @@ TEST(NonZeroTest, TryNewKeepsValue) {
 }
 
 TEST(NonZeroTest, ComparesByValue) {
-    const containers::NonZeroI32 small(1);
-    const containers::NonZeroI32 same(1);
-    const containers::NonZeroI32 large(9);
+    const cs::NonZeroI32 small(1);
+    const cs::NonZeroI32 same(1);
+    const cs::NonZeroI32 large(9);
 
     EXPECT_EQ(small, same);
     EXPECT_NE(small, large);
@@ -29,7 +29,7 @@ TEST(NonZeroTest, ComparesByValue) {
 }
 
 TEST(NonZeroTest, WorksWithSizeAlias) {
-    const auto value = containers::NonZeroSize::TryNew(42);
+    const auto value = cs::NonZeroSize::TryNew(42);
 
     ASSERT_TRUE(value.hasValue());
     EXPECT_EQ(42u, value.value().get());

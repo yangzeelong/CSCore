@@ -1,12 +1,12 @@
-#include <containers/stdx/Unit.hpp>
+#include <cscore/stdx/Unit.hpp>
 
 #include <gtest/gtest.h>
 
 #include <set>
 
 TEST(UnitTest, ComparesEqual) {
-    containers::Unit a;
-    containers::Unit b;
+    cs::Unit a;
+    cs::Unit b;
 
     EXPECT_TRUE(a == b);
     EXPECT_FALSE(a != b);
@@ -17,9 +17,9 @@ TEST(UnitTest, ComparesEqual) {
 }
 
 TEST(UnitTest, IsUsableAsMapValue) {
-    std::set<containers::Unit> units;
-    units.insert(containers::Unit{});
-    units.insert(containers::Unit{});
+    std::set<cs::Unit> units;
+    units.insert(cs::Unit{});
+    units.insert(cs::Unit{});
 
     EXPECT_EQ(1u, units.size());
 }

@@ -1,12 +1,12 @@
 #include <benchmark/benchmark.h>
 
-#include <containers/stdx/Result.hpp>
+#include <cscore/stdx/Result.hpp>
 
 #include <string>
 
 namespace {
 
-using IntResult = containers::Result<int, std::string>;
+using IntResult = cs::Result<int, std::string>;
 
 void BM_ResultOk(benchmark::State& state) {
     for (auto _ : state) {

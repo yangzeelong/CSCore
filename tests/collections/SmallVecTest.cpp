@@ -1,4 +1,4 @@
-#include <containers/collections/SmallVec.hpp>
+#include <cscore/collections/SmallVec.hpp>
 
 #include <gtest/gtest.h>
 
@@ -8,7 +8,7 @@
 #include <utility>
 
 TEST(SmallVecTest, StaysInlineWithinCapacity) {
-    containers::SmallVec<int, 4> values;
+    cs::SmallVec<int, 4> values;
     values.push_back(1);
     values.push_back(2);
 
@@ -22,7 +22,7 @@ TEST(SmallVecTest, StaysInlineWithinCapacity) {
 }
 
 TEST(SmallVecTest, SpillsToHeapAndKeepsValues) {
-    containers::SmallVec<int, 2> values;
+    cs::SmallVec<int, 2> values;
     for (int value = 0; value < 6; ++value) {
         values.push_back(value);
     }
@@ -36,7 +36,7 @@ TEST(SmallVecTest, SpillsToHeapAndKeepsValues) {
 }
 
 TEST(SmallVecTest, PopAndClear) {
-    containers::SmallVec<int, 4> values;
+    cs::SmallVec<int, 4> values;
     values.push_back(1);
     values.push_back(2);
 
@@ -50,12 +50,12 @@ TEST(SmallVecTest, PopAndClear) {
 }
 
 TEST(SmallVecTest, CopyIsIndependent) {
-    containers::SmallVec<int, 2> original;
+    cs::SmallVec<int, 2> original;
     original.push_back(1);
     original.push_back(2);
     original.push_back(3);
 
-    containers::SmallVec<int, 2> copy = original;
+    cs::SmallVec<int, 2> copy = original;
     copy.push_back(4);
 
     EXPECT_EQ(3u, original.size());
@@ -65,11 +65,11 @@ TEST(SmallVecTest, CopyIsIndependent) {
 }
 
 TEST(SmallVecTest, MoveTransfersInlineValues) {
-    containers::SmallVec<std::string, 2> original;
+    cs::SmallVec<std::string, 2> original;
     original.push_back(std::string("x"));
     original.push_back(std::string("y"));
 
-    containers::SmallVec<std::string, 2> moved = std::move(original);
+    cs::SmallVec<std::string, 2> moved = std::move(original);
 
     EXPECT_EQ(2u, moved.size());
     EXPECT_EQ("x", moved[0]);
@@ -77,7 +77,7 @@ TEST(SmallVecTest, MoveTransfersInlineValues) {
 }
 
 TEST(SmallVecTest, SupportsMoveOnlyTypes) {
-    containers::SmallVec<std::unique_ptr<int>, 2> values;
+    cs::SmallVec<std::unique_ptr<int>, 2> values;
     values.push_back(std::unique_ptr<int>(new int(1)));
     values.push_back(std::unique_ptr<int>(new int(2)));
     values.push_back(std::unique_ptr<int>(new int(3)));
@@ -88,7 +88,7 @@ TEST(SmallVecTest, SupportsMoveOnlyTypes) {
 }
 
 TEST(SmallVecTest, IteratesInOrder) {
-    containers::SmallVec<int, 2> values;
+    cs::SmallVec<int, 2> values;
     values.push_back(1);
     values.push_back(2);
     values.push_back(3);
@@ -103,7 +103,7 @@ TEST(SmallVecTest, IteratesInOrder) {
 }
 
 TEST(SmallVecTest, ReservePromotesAheadOfPush) {
-    containers::SmallVec<int, 2> values;
+    cs::SmallVec<int, 2> values;
     values.reserve(8);
 
     EXPECT_FALSE(values.isInline());

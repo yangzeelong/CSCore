@@ -1,4 +1,4 @@
-#include <containers/cli/CommandParser.hpp>
+#include <cscore/cli/CommandParser.hpp>
 
 #include <gtest/gtest.h>
 
@@ -8,8 +8,8 @@
 
 namespace {
 
-using containers::CommandArgs;
-using containers::CommandParser;
+using cs::CommandArgs;
+using cs::CommandParser;
 
 std::vector<std::string> args(std::initializer_list<const char*> values) {
     std::vector<std::string> result;
@@ -26,7 +26,7 @@ struct Range {
 
 } // namespace
 
-namespace containers {
+namespace cs {
 
 template <>
 struct CommandValue<Range> {
@@ -56,7 +56,7 @@ struct CommandValue<Range> {
     static const char* typeName() { return "range"; }
 };
 
-} // namespace containers
+} // namespace cs
 
 TEST(CommandParserTest, ParsesTypedArgumentsLikePythonArgparse) {
     CommandParser parser("demo", "demo program");
@@ -384,25 +384,25 @@ TEST(CommandArgsTest, GetThrowsOnMissingOrWrongType) {
 }
 
 TEST(CommandValueTest, ParsesIntegers) {
-    EXPECT_EQ(42, containers::CommandValue<int>::parse("42").value());
-    EXPECT_TRUE(containers::CommandValue<int>::parse("4x").isErr());
-    EXPECT_TRUE(containers::CommandValue<int>::parse("").isErr());
-    EXPECT_TRUE(containers::CommandValue<int>::parse(" 4").isErr());
+    EXPECT_EQ(42, cs::CommandValue<int>::parse("42").value());
+    EXPECT_TRUE(cs::CommandValue<int>::parse("4x").isErr());
+    EXPECT_TRUE(cs::CommandValue<int>::parse("").isErr());
+    EXPECT_TRUE(cs::CommandValue<int>::parse(" 4").isErr());
 }
 
 TEST(CommandValueTest, ParsesFloatingPoint) {
-    EXPECT_DOUBLE_EQ(1.5, containers::CommandValue<double>::parse("1.5").value());
-    EXPECT_TRUE(containers::CommandValue<double>::parse("1.5x").isErr());
+    EXPECT_DOUBLE_EQ(1.5, cs::CommandValue<double>::parse("1.5").value());
+    EXPECT_TRUE(cs::CommandValue<double>::parse("1.5x").isErr());
 }
 
 TEST(CommandValueTest, ParsesBooleans) {
-    EXPECT_TRUE(containers::CommandValue<bool>::parse("TRUE").value());
-    EXPECT_FALSE(containers::CommandValue<bool>::parse("off").value());
-    EXPECT_TRUE(containers::CommandValue<bool>::parse("maybe").isErr());
+    EXPECT_TRUE(cs::CommandValue<bool>::parse("TRUE").value());
+    EXPECT_FALSE(cs::CommandValue<bool>::parse("off").value());
+    EXPECT_TRUE(cs::CommandValue<bool>::parse("maybe").isErr());
 }
 
 TEST(CommandValueTest, ParsesLists) {
-    auto values = containers::CommandValue<std::vector<int>>::parse("1, 2,3");
+    auto values = cs::CommandValue<std::vector<int>>::parse("1, 2,3");
 
     ASSERT_TRUE(values.isOk());
     ASSERT_EQ(3u, values.value().size());

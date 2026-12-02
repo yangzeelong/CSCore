@@ -1,13 +1,13 @@
 #include <benchmark/benchmark.h>
 
-#include <containers/concurrency/AtomicSharedPtr.hpp>
+#include <cscore/concurrency/AtomicSharedPtr.hpp>
 
 #include <memory>
 
 namespace {
 
 void BM_AtomicSharedPtrLoad(benchmark::State& state) {
-    containers::AtomicSharedPtr<int> atom(std::make_shared<int>(1));
+    cs::AtomicSharedPtr<int> atom(std::make_shared<int>(1));
 
     for (auto _ : state) {
         auto value = atom.load();
@@ -16,7 +16,7 @@ void BM_AtomicSharedPtrLoad(benchmark::State& state) {
 }
 
 void BM_AtomicSharedPtrStore(benchmark::State& state) {
-    containers::AtomicSharedPtr<int> atom;
+    cs::AtomicSharedPtr<int> atom;
     std::shared_ptr<int> value = std::make_shared<int>(1);
 
     for (auto _ : state) {
@@ -25,7 +25,7 @@ void BM_AtomicSharedPtrStore(benchmark::State& state) {
 }
 
 void BM_AtomicSharedPtrCompareExchange(benchmark::State& state) {
-    containers::AtomicSharedPtr<int> atom(std::make_shared<int>(1));
+    cs::AtomicSharedPtr<int> atom(std::make_shared<int>(1));
     std::shared_ptr<int> desired = std::make_shared<int>(2);
 
     for (auto _ : state) {

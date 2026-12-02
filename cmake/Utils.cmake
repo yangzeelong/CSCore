@@ -4,7 +4,7 @@
 # Warnings are errors so CI fails when a new warning sneaks in. Only the test
 # and benchmark executables call this; the exported INTERFACE target is never
 # touched, so downstream users are not forced into /WX or -Werror.
-function(containers_enable_warnings TARGET)
+function(cscore_enable_warnings TARGET)
     if(MSVC)
         target_compile_options(${TARGET} PRIVATE /W4 /WX)
     else()

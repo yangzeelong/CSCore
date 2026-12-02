@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
-project(Containers VERSION 0.1.0 LANGUAGES CXX)
+project(CSCore VERSION 0.1.0 LANGUAGES CXX)
 
 # C++14 deliberately: every public header, test and benchmark targets the same
 # C++14 baseline, so downstream projects on C++14 can adopt the library as-is.
@@ -43,46 +43,47 @@ include("cmake/Utils.cmake")
 
 # The library is header-only. Each functional group gets its own INTERFACE
 # target so downstream projects can depend on just the headers they use; the
-# `containers` target stays as the umbrella that links all of them.
+# `cscore` target stays as the umbrella that links all of them.
 include(GNUInstallDirs)
 
-function(containers_add_component name)
-    add_library(containers_${name} INTERFACE)
-    add_library(Containers::${name} ALIAS containers_${name})
-    # EXPORT_NAME makes the installed target Containers::<name> instead of
-    # Containers::containers_<name>.
-    set_target_properties(containers_${name} PROPERTIES EXPORT_NAME ${name})
-    target_include_directories(containers_${name} INTERFACE
+function(cscore_add_component name)
+    add_library(cscore_${name} INTERFACE)
+    add_library(CSCore::${name} ALIAS cscore_${name})
+    # EXPORT_NAME makes the installed target CSCore::<name> instead of
+    # CSCore::cscore_<name>.
+    set_target_properties(cscore_${name} PROPERTIES EXPORT_NAME ${name})
+    target_include_directories(cscore_${name} INTERFACE
         $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     )
 endfunction()
 
-# Config.hpp is the shared feature shim, so it travels with stdx.
-containers_add_component(stdx)
-containers_add_component(common)
-containers_add_component(collections)
-containers_add_component(concurrency)
-containers_add_component(cli)
-containers_add_component(config)
+# CompilerFeatures.hpp is the shared feature shim, so it travels with stdx.
+cscore_add_component(stdx)
+cscore_add_component(common)
+cscore_add_component(collections)
+cscore_add_component(concurrency)
+cscore_add_component(cli)
+cscore_add_component(config)
 
 # Actual header dependencies: common is the dependency-free utility layer,
 # SlotMap uses Optional, the queues use Optional, the CLI parser uses
 # Any/Result/Config, and the config parser uses Result + common.
-target_link_libraries(containers_collections INTERFACE containers_stdx)
-target_link_libraries(containers_concurrency INTERFACE containers_stdx)
-target_link_libraries(containers_cli INTERFACE containers_stdx)
-target_link_libraries(containers_config INTERFACE containers_stdx containers_common)
+target_link_libraries(cscore_collections INTERFACE cscore_stdx)
+target_link_libraries(cscore_concurrency INTERFACE cscore_stdx)
+target_link_libraries(cscore_cli INTERFACE cscore_stdx)
+target_link_libraries(cscore_config INTERFACE cscore_stdx cscore_common)
 
-# Umbrella target: keeps Containers::containers working for existing consumers.
-add_library(containers INTERFACE)
-add_library(Containers::containers ALIAS containers)
-target_link_libraries(containers INTERFACE
-    containers_stdx
-    containers_common
-    containers_collections
-    containers_concurrency
-    containers_cli
+# Umbrella target: keeps CSCore::CSCore working for existing consumers.
+add_library(cscore INTERFACE)
+add_library(CSCore::CSCore ALIAS cscore)
+set_target_properties(cscore PROPERTIES EXPORT_NAME CSCore)
+target_link_libraries(cscore INTERFACE
+    cscore_stdx
+    cscore_common
+    cscore_collections
+    cscore_concurrency
+    cscore_cli
 )
 
 if(WITH_TESTING)
@@ -96,47 +97,47 @@ endif()
 
 ### Install / package config
 #
-# Downstream projects find this package with find_package(Containers CONFIG) and
-# link Containers::containers. The headers are header-only with no third-party
+# Downstream projects find this package with find_package(CSCore CONFIG) and
+# link CSCore::CSCore. The headers are header-only with no third-party
 # runtime dependency.
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-set(CONTAINERS_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/Containers)
+set(CSCORE_CMAKE_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/CSCore)
 
 install(TARGETS
-    containers
-    containers_stdx
-    containers_common
-    containers_collections
-    containers_concurrency
-    containers_cli
-    EXPORT containersTargets)
+    cscore
+    cscore_stdx
+    cscore_common
+    cscore_collections
+    cscore_concurrency
+    cscore_cli
+    EXPORT CSCoreTargets)
 
 # The config target is only meaningful when the component is enabled.
 if(WITH_CONFIG)
-    install(TARGETS containers_config EXPORT containersTargets)
+    install(TARGETS cscore_config EXPORT CSCoreTargets)
 endif()
 
-install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/containers
+install(DIRECTORY ${PROJECT_SOURCE_DIR}/include/cscore
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-install(EXPORT containersTargets
-    FILE ContainersTargets.cmake
-    NAMESPACE Containers::
-    DESTINATION ${CONTAINERS_CMAKE_INSTALL_DIR})
+install(EXPORT CSCoreTargets
+    FILE CSCoreTargets.cmake
+    NAMESPACE CSCore::
+    DESTINATION ${CSCORE_CMAKE_INSTALL_DIR})
 
 configure_package_config_file(
-    cmake/ContainersConfig.cmake.in
-    ${CMAKE_CURRENT_BINARY_DIR}/ContainersConfig.cmake
-    INSTALL_DESTINATION ${CONTAINERS_CMAKE_INSTALL_DIR})
+    cmake/CSCoreConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/CSCoreConfig.cmake
+    INSTALL_DESTINATION ${CSCORE_CMAKE_INSTALL_DIR})
 
 write_basic_package_version_file(
-    ${CMAKE_CURRENT_BINARY_DIR}/ContainersConfigVersion.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/CSCoreConfigVersion.cmake
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion)
 
 install(FILES
-    ${CMAKE_CURRENT_BINARY_DIR}/ContainersConfig.cmake
-    ${CMAKE_CURRENT_BINARY_DIR}/ContainersConfigVersion.cmake
-    DESTINATION ${CONTAINERS_CMAKE_INSTALL_DIR})
+    ${CMAKE_CURRENT_BINARY_DIR}/CSCoreConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/CSCoreConfigVersion.cmake
+    DESTINATION ${CSCORE_CMAKE_INSTALL_DIR})

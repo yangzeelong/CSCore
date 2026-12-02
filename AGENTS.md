@@ -1,4 +1,4 @@
-# AGENTS.md — Containers 仓库开发规则
+# AGENTS.md — CSCore 仓库开发规则
 
 面向**在本仓库工作的 agent**。人类向总览见 `README.md`。
 
@@ -6,8 +6,8 @@
 
 ## 1. 这是什么项目
 
-**Containers（朋友们简称 cs）**：C++14 的**通用容器库 + std 扩展**，纯 header-only
-对外分发，供其他 C++14 项目按需引用（`find_package(Containers CONFIG)`）。头文件按
+**CSCore（朋友们简称 cs）**：C++14 的**通用容器库 + std 扩展**，纯 header-only
+对外分发，供其他 C++14 项目按需引用（`find_package(CSCore CONFIG)`）。头文件按
 类别放在子目录，组件覆盖四组：
 
 - `stdx/`：Rust 风格的基础类型与 std 扩展——`Any`、`Optional`、`ViewPtr`、`StringView`、
@@ -29,51 +29,51 @@
 独立使用，全部行为（拷贝、进出队、阻塞、唤醒）可以在单测、CI、甚至没装任何
 框架的机器上验证。
 
-测试代码统一放在 `tests/` 下（按组件分组），`*Test.cpp` 后缀自动归入 `containers_tests`；
-`tests/config/` 例外，走独立的 `containers_config_tests_*` target（需要可选后端）。
+测试代码统一放在 `tests/` 下（按组件分组），`*Test.cpp` 后缀自动归入 `cscore_tests`；
+`tests/config/` 例外，走独立的 `cscore_config_tests_*` target（需要可选后端）。
 第三方依赖：googletest（单测）、google benchmark（基准），以及可选的 jsoncpp /
 yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchContent 引入。
 
 | 路径 | 作用 |
 | --- | --- |
-| `include/containers/stdx/` | Rust 风格基础类型 / std 扩展（Any、Optional、ViewPtr、StringView、Result、Unit、Cow、OnceCell、Cell、RefCell、BitFlags、NonZero、SharedStr、ScopedGuard） |
-| `include/containers/common/` | 通用工具（StringUtils：toLower/trim/IntegerParser；Env：getEnv；MacroExpand：CS_PASTE 最多 32 参数） |
-| `include/containers/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
-| `include/containers/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread） |
-| `include/containers/cli/` | 命令行解析（CommandParser、CommandOption&lt;T&gt;、CommandFlag、CommandValue&lt;T&gt;） |
-| `include/containers/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig） |
-| `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `containers_tests`；config 走独立 target `containers_config_tests_custom/json/yaml`） |
+| `include/cscore/stdx/` | Rust 风格基础类型 / std 扩展（Any、Optional、ViewPtr、StringView、Result、Unit、Cow、OnceCell、Cell、RefCell、BitFlags、NonZero、SharedStr、ScopedGuard） |
+| `include/cscore/common/` | 通用工具（StringUtils：toLower/trim/IntegerParser；Env：getEnv；MacroExpand：CS_PASTE 最多 32 参数） |
+| `include/cscore/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
+| `include/cscore/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread） |
+| `include/cscore/cli/` | 命令行解析（CommandParser、CommandOption&lt;T&gt;、CommandFlag、CommandValue&lt;T&gt;） |
+| `include/cscore/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig） |
+| `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `cscore_tests`；config 走独立 target `cscore_config_tests_custom/json/yaml`） |
 | `benchmarks/` | Google Benchmark（同样按组件分组）+ `benchmark_main.cpp` |
-| `examples/consumer/` | 独立下游工程：`find_package(Containers CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
-| `cmake/` | `include.cmake`、`Utils.cmake`、`Summary.cmake`、`3rdparty/*.cmake`、`ContainersConfig.cmake.in` |
+| `examples/consumer/` | 独立下游工程：`find_package(CSCore CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
+| `cmake/` | `include.cmake`、`Utils.cmake`、`Summary.cmake`、`3rdparty/*.cmake`、`CSCoreConfig.cmake.in` |
 | `.github/workflows/ci.yml` | Linux（gcc/clang）与 Windows（MSVC）构建 + 单测 + 安装消费 + 基准冒烟；另有两个 Linux sanitizer job（ASan+UBSan 全量单测、TSan 并发用例） |
 
 ### 代码地图（改哪里找哪里）
 
 | 想改的东西 | 文件 |
 | --- | --- |
-| Any / Optional / ViewPtr / StringView | `include/containers/stdx/Any.hpp`、`include/containers/stdx/Optional.hpp`、`include/containers/stdx/ViewPtr.hpp`、`include/containers/stdx/StringView.hpp` |
-| Result / Unit / Config（Rust 风格） | `include/containers/stdx/Result.hpp`、`include/containers/stdx/Unit.hpp`、`include/containers/Config.hpp` |
-| ScopedGuard / OnScopeExit | `include/containers/stdx/ScopedGuard.hpp` |
-| Cow（Borrowed/Owned） | `include/containers/stdx/Cow.hpp` |
-| OnceCell / Lazy | `include/containers/stdx/OnceCell.hpp` |
-| Cell / RefCell（内部可变性） | `include/containers/stdx/Cell.hpp` |
-| Bytes / BytesMut | `include/containers/collections/Bytes.hpp` |
-| BitFlags | `include/containers/stdx/BitFlags.hpp` |
-| NonZero | `include/containers/stdx/NonZero.hpp` |
-| SmallVec | `include/containers/collections/SmallVec.hpp` |
-| AtomicSharedPtr | `include/containers/concurrency/AtomicSharedPtr.hpp` |
-| SharedStr | `include/containers/stdx/SharedStr.hpp` |
-| IndexMap | `include/containers/collections/IndexMap.hpp` |
-| SlotMap | `include/containers/collections/SlotMap.hpp` |
-| BitSet（动态位集） | `include/containers/collections/BitSet.hpp` |
-| 命令行解析 | `include/containers/cli/CommandParser.hpp` |
-| 配置解析 | `include/containers/config/ConfigParserFactory.hpp`（对外入口）+ `IConfig.hpp`（配置接口）+ `ConfigRegistry.hpp`（注册表/宏）+ `ConfigSerde.hpp`（结构体注册宏）+ `ConfigTypes.hpp` / `ConfigValue.hpp` + `detail/ConfigParser.hpp`（内部 facade）/ `detail/KeyPath.hpp` / `detail/JsonConfig.hpp` / `detail/YamlConfig.hpp` |
-| 并发队列 / 无锁 SPSC 环形队列 | `include/containers/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
-| 无锁 MPSC 环形队列 | `include/containers/concurrency/MpscQueue.hpp` |
-| Thread / ScopedThread（RAII 线程） | `include/containers/concurrency/Thread.hpp` |
-| 发布规则（包导出 / target 拆分） | 根 `CMakeLists.txt` 的 `containers_add_component` 与 install 部分 + `cmake/ContainersConfig.cmake.in` |
-| 单测 | `tests/**/*Test.cpp`（按组件分组，任何 `*Test.cpp` 都会被自动编译进 `containers_tests`） |
+| Any / Optional / ViewPtr / StringView | `include/cscore/stdx/Any.hpp`、`include/cscore/stdx/Optional.hpp`、`include/cscore/stdx/ViewPtr.hpp`、`include/cscore/stdx/StringView.hpp` |
+| Result / Unit / Config（Rust 风格） | `include/cscore/stdx/Result.hpp`、`include/cscore/stdx/Unit.hpp`、`include/cscore/CompilerFeatures.hpp` |
+| ScopedGuard / OnScopeExit | `include/cscore/stdx/ScopedGuard.hpp` |
+| Cow（Borrowed/Owned） | `include/cscore/stdx/Cow.hpp` |
+| OnceCell / Lazy | `include/cscore/stdx/OnceCell.hpp` |
+| Cell / RefCell（内部可变性） | `include/cscore/stdx/Cell.hpp` |
+| Bytes / BytesMut | `include/cscore/collections/Bytes.hpp` |
+| BitFlags | `include/cscore/stdx/BitFlags.hpp` |
+| NonZero | `include/cscore/stdx/NonZero.hpp` |
+| SmallVec | `include/cscore/collections/SmallVec.hpp` |
+| AtomicSharedPtr | `include/cscore/concurrency/AtomicSharedPtr.hpp` |
+| SharedStr | `include/cscore/stdx/SharedStr.hpp` |
+| IndexMap | `include/cscore/collections/IndexMap.hpp` |
+| SlotMap | `include/cscore/collections/SlotMap.hpp` |
+| BitSet（动态位集） | `include/cscore/collections/BitSet.hpp` |
+| 命令行解析 | `include/cscore/cli/CommandParser.hpp` |
+| 配置解析 | `include/cscore/config/ConfigParserFactory.hpp`（对外入口）+ `IConfig.hpp`（配置接口）+ `ConfigRegistry.hpp`（注册表/宏）+ `ConfigSerde.hpp`（结构体注册宏）+ `ConfigTypes.hpp` / `ConfigValue.hpp` + `detail/ConfigParser.hpp`（内部 facade）/ `detail/KeyPath.hpp` / `detail/JsonConfig.hpp` / `detail/YamlConfig.hpp` |
+| 并发队列 / 无锁 SPSC 环形队列 | `include/cscore/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
+| 无锁 MPSC 环形队列 | `include/cscore/concurrency/MpscQueue.hpp` |
+| Thread / ScopedThread（RAII 线程） | `include/cscore/concurrency/Thread.hpp` |
+| 发布规则（包导出 / target 拆分） | 根 `CMakeLists.txt` 的 `cscore_add_component` 与 install 部分 + `cmake/CSCoreConfig.cmake.in` |
+| 单测 | `tests/**/*Test.cpp`（按组件分组，任何 `*Test.cpp` 都会被自动编译进 `cscore_tests`） |
 | 基准 | `benchmarks/**/Benchmark*.cpp` |
 
 ### 命名约定
@@ -107,50 +107,50 @@ cmake --build build --parallel 16
 两个都不选）。依赖通过 `cmake/3rdparty/jsoncpp.cmake` / `yamlcpp.cmake` 的
 FetchContent 拉取（jsoncpp 1.9.5 / yaml-cpp 0.8.0）。
 
-`containers_tests`、`containers_benchmarks` 这些 first-party 目标
-由 `cmake/Utils.cmake` 的 `containers_enable_warnings` 强制
+`cscore_tests`、`cscore_benchmarks` 这些 first-party 目标
+由 `cmake/Utils.cmake` 的 `cscore_enable_warnings` 强制
 `-Wall -Wextra -Werror`（GCC/Clang）或 `/W4 /WX`（MSVC）；新增代码必须零警告。
 导出给下游的 header-only target 不带这些 flag，避免把警告策略强加给消费者。
 
-产物：`build/tests/containers_tests(.exe)`（单测）、
-`build/benchmarks/containers_benchmarks`（基准，联网或离线源码）。header-only 库本身没有
+产物：`build/tests/cscore_tests(.exe)`（单测）、
+`build/benchmarks/cscore_benchmarks`（基准，联网或离线源码）。header-only 库本身没有
 产物；`examples/consumer` 是独立工程，永远不进入树内构建，只由 CI 在
 `cmake --install` 之后用 `find_package` 消费。
 
 ### CMake target 拆分
 
 库是 header-only，所有 target 都是 `INTERFACE`。根 `CMakeLists.txt` 用
-`containers_add_component(<name>)` 生成构建树 target `containers_<name>`，并用
-`EXPORT_NAME` 让安装后导出为 `Containers::<name>`：
+`cscore_add_component(<name>)` 生成构建树 target `cscore_<name>`，并用
+`EXPORT_NAME` 让安装后导出为 `CSCore::<name>`：
 
 | 构建树 target | 导出名 | 头文件 | 依赖 |
 | --- | --- | --- | --- |
-| `containers_stdx` | `Containers::stdx` | `Config.hpp` + `stdx/*.hpp` | — |
-| `containers_common` | `Containers::common` | `common/*.hpp` | — |
-| `containers_collections` | `Containers::collections` | `collections/*.hpp` | `stdx` |
-| `containers_concurrency` | `Containers::concurrency` | `concurrency/*.hpp` | `stdx` |
-| `containers_cli` | `Containers::cli` | `cli/*.hpp` | `stdx` |
-| `containers_config` | `Containers::config` | `config/*.hpp` | `stdx` + `common` + jsoncpp / yaml-cpp |
-| `containers` | `Containers::containers` | 聚合（不含 config） | 上面五个 |
+| `cscore_stdx` | `CSCore::stdx` | `CompilerFeatures.hpp` + `stdx/*.hpp` | — |
+| `cscore_common` | `CSCore::common` | `common/*.hpp` | — |
+| `cscore_collections` | `CSCore::collections` | `collections/*.hpp` | `stdx` |
+| `cscore_concurrency` | `CSCore::concurrency` | `concurrency/*.hpp` | `stdx` |
+| `cscore_cli` | `CSCore::cli` | `cli/*.hpp` | `stdx` |
+| `cscore_config` | `CSCore::config` | `config/*.hpp` | `stdx` + `common` + jsoncpp / yaml-cpp |
+| `cscore` | `CSCore::CSCore` | 聚合（不含 config） | 上面五个 |
 
-- `Config.hpp` 归 `stdx`；`common` 是零依赖工具层；`collections`/`concurrency`/`cli`
+- `CompilerFeatures.hpp` 归 `stdx`；`common` 是零依赖工具层；`collections`/`concurrency`/`cli`
   都依赖 `stdx`（SlotMap、队列用 `Optional`，CLI 用 `Any`/`Result`/`Config`）；
   `config` 依赖 `stdx` + `common`。
-- `containers_tests`、`containers_benchmarks` 直接链接功能 target，不链聚合
+- `cscore_tests`、`cscore_benchmarks` 直接链接功能 target，不链聚合
   target——这样 include 路径或依赖漏了会在构建期暴露。
-- 新增组件时：`containers_add_component(<name>)` → 按真实 include 关系补
+- 新增组件时：`cscore_add_component(<name>)` → 按真实 include 关系补
   `target_link_libraries` → 加进 `install(TARGETS ...)` → 同步 README/AGENTS。
-- 头文件仍整树安装（`install(DIRECTORY include/containers ...)`），CMake 3.16 没有
+- 头文件仍整树安装（`install(DIRECTORY include/cscore ...)`），CMake 3.16 没有
   `FILE_SET`，不按 target 拆头文件。
 
 ### 安装 / 包导出
 
 `cmake --install build --prefix <dir>` 必须产出
-`include/containers/**/*.hpp`（保留分组子目录）、`lib/cmake/Containers/ContainersConfig.cmake`：它由
-`cmake/ContainersConfig.cmake.in` 加根 `CMakeLists.txt` 末尾的
-`install(EXPORT containersTargets ...)` 生成，导出 `Containers::containers`（聚合）
-以及按功能拆分的 `Containers::stdx`、`Containers::collections`、
-`Containers::concurrency`、`Containers::cli`。`Config.hpp` 归 `stdx`；
+`include/cscore/**/*.hpp`（保留分组子目录）、`lib/cmake/CSCore/CSCoreConfig.cmake`：它由
+`cmake/CSCoreConfig.cmake.in` 加根 `CMakeLists.txt` 末尾的
+`install(EXPORT CSCoreTargets ...)` 生成，导出 `CSCore::CSCore`（聚合）
+以及按功能拆分的 `CSCore::stdx`、`CSCore::collections`、
+`CSCore::concurrency`、`CSCore::cli`。`CompilerFeatures.hpp` 归 `stdx`；
 `collections`/`concurrency`/`cli` 都依赖 `stdx`。
 **没有任何第三方运行时依赖**（纯 C++ 头）。**这条路径有验收工程**：
 `examples/consumer/`（独立工程，不在本树构建）就是用 `<prefix>` 做
@@ -219,8 +219,8 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
 
 ```bash
 ctest --test-dir build --output-on-failure
-./build/tests/containers_tests                 # 直接跑
-./build/benchmarks/containers_benchmarks --benchmark_min_time=0.05s   # 联网/离线源码时
+./build/tests/cscore_tests                 # 直接跑
+./build/benchmarks/cscore_benchmarks --benchmark_min_time=0.05s   # 联网/离线源码时
 ```
 
 - 当前 suite：`AnyTest`、`OptionalThrowingTest`、`ConcurrentQueueTest`、`SpscQueueTest`、
@@ -233,7 +233,7 @@ ctest --test-dir build --output-on-failure
 - 改头（解析、队列、唤醒）**必须**跑测试；不要为了变绿去改测试语义，
   要么修实现，要么先说明测试断言本身错了。
 - 基准冒烟（CI 同款）：
-  `./build/benchmarks/containers_benchmarks --benchmark_min_time=0.01s --benchmark_filter=BM_BytesCopy`。
+  `./build/benchmarks/cscore_benchmarks --benchmark_min_time=0.01s --benchmark_filter=BM_BytesCopy`。
 
 ---
 
@@ -244,7 +244,7 @@ ctest --test-dir build --output-on-failure
 2. **C++14**，不用 C++17+ 语法（结构化绑定、`if constexpr`、`std::optional`、
    `std::string_view`、inline 变量、if-init 等）。
 3. **构建目录固定为 `build`**。
-4. 改完必须验证：构建退出码 0 + `containers_tests` 全绿；**跑了就说跑了，没跑就
+4. 改完必须验证：构建退出码 0 + `cscore_tests` 全绿；**跑了就说跑了，没跑就
 明确说没跑**。
 5. **行尾**：提交前比对 `git diff --stat` 与 `git diff --stat --ignore-cr-at-eol`，
    避免 CRLF 假 diff。

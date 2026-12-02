@@ -1,6 +1,6 @@
 #include <benchmark/benchmark.h>
 
-#include <containers/collections/SmallVec.hpp>
+#include <cscore/collections/SmallVec.hpp>
 
 #include <vector>
 
@@ -8,7 +8,7 @@ namespace {
 
 void BM_SmallVecInlinePush(benchmark::State& state) {
     for (auto _ : state) {
-        containers::SmallVec<int, 16> values;
+        cs::SmallVec<int, 16> values;
         for (int value = 0; value < 16; ++value) {
             values.push_back(value);
         }
@@ -18,7 +18,7 @@ void BM_SmallVecInlinePush(benchmark::State& state) {
 
 void BM_SmallVecSpillPush(benchmark::State& state) {
     for (auto _ : state) {
-        containers::SmallVec<int, 4> values;
+        cs::SmallVec<int, 4> values;
         for (int value = 0; value < 64; ++value) {
             values.push_back(value);
         }

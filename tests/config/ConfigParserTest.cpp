@@ -1,4 +1,4 @@
-#include <containers/config/ConfigParserFactory.hpp>
+#include <cscore/config/ConfigParserFactory.hpp>
 
 #include <gtest/gtest.h>
 
@@ -18,7 +18,7 @@ struct Clazz {
 
 } // namespace
 
-namespace containers {
+namespace cs {
 namespace config {
 
 // Downstream customization point: teach the parser about Clazz.
@@ -32,16 +32,16 @@ struct ConfigValue<Clazz> {
 };
 
 } // namespace config
-} // namespace containers
+} // namespace cs
 
 namespace {
 
-using containers::Result;
-using containers::config::ConfigNodeType;
-using containers::config::ConfigParser;
-using containers::config::ConfigParserFactory;
-using containers::config::IConfig;
-using containers::config::ConfigStatus;
+using cs::Result;
+using cs::config::ConfigNodeType;
+using cs::config::ConfigParser;
+using cs::config::ConfigParserFactory;
+using cs::config::IConfig;
+using cs::config::ConfigStatus;
 
 // A downstream-style config: it proves a custom implementation can be
 // registered and used even when no built-in one is compiled in.
@@ -123,7 +123,7 @@ const char* kSample = R"({
 })";
 const char* kInvalid = "{ invalid json";
 const char* kFileExtension = "json";
-constexpr containers::config::ConfigType kType = containers::config::ConfigType::Json;
+constexpr cs::config::ConfigType kType = cs::config::ConfigType::Json;
 #elif defined(CS_CONFIG_YAMLCPP)
 const char* kSample = R"(
 a:
@@ -137,7 +137,7 @@ port: 8080
 )";
 const char* kInvalid = "a: [1, 2";
 const char* kFileExtension = "yaml";
-constexpr containers::config::ConfigType kType = containers::config::ConfigType::Yaml;
+constexpr cs::config::ConfigType kType = cs::config::ConfigType::Yaml;
 #else
 #error "define CS_CONFIG_JSONCPP or CS_CONFIG_YAMLCPP"
 #endif
@@ -167,7 +167,7 @@ std::string tempPath(const char* suffix) {
 } // namespace
 
 TEST(ConfigParserTest, ParsesNestedValue) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto value = parser.get<int>("a.b");
@@ -176,7 +176,7 @@ TEST(ConfigParserTest, ParsesNestedValue) {
 }
 
 TEST(ConfigParserTest, ParsesArrays) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto list = parser.get<std::vector<int>>("list");
@@ -185,7 +185,7 @@ TEST(ConfigParserTest, ParsesArrays) {
 }
 
 TEST(ConfigParserTest, ReadsArrayElementByIndex) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto second = parser.get<int>("list", 1);
@@ -197,7 +197,7 @@ TEST(ConfigParserTest, ReadsArrayElementByIndex) {
 }
 
 TEST(ConfigParserTest, CustomTypeFromScalar) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto clazz = parser.get<Clazz>("name");
@@ -206,16 +206,16 @@ TEST(ConfigParserTest, CustomTypeFromScalar) {
 }
 
 TEST(ConfigParserTest, ReportsMissingKey) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto missing = parser.get<int>("missing");
     ASSERT_TRUE(missing.isErr());
-    EXPECT_EQ(containers::config::ConfigStatus::Code::KeyNotFound, missing.error().code);
+    EXPECT_EQ(cs::config::ConfigStatus::Code::KeyNotFound, missing.error().code);
 }
 
 TEST(ConfigParserTest, GetOrFallsBack) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     EXPECT_EQ(8080, parser.getOr<int>("missing", 8080));
@@ -223,16 +223,16 @@ TEST(ConfigParserTest, GetOrFallsBack) {
 }
 
 TEST(ConfigParserTest, ReportsTypeMismatch) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto value = parser.get<int>("name");
     ASSERT_TRUE(value.isErr());
-    EXPECT_EQ(containers::config::ConfigStatus::Code::TypeMismatch, value.error().code);
+    EXPECT_EQ(cs::config::ConfigStatus::Code::TypeMismatch, value.error().code);
 }
 
 TEST(ConfigParserTest, EnvFirstOverridesFile) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     setEnv("CS_CONFIG_TEST_PORT", "9090");
@@ -247,7 +247,7 @@ TEST(ConfigParserTest, EnvFirstOverridesFile) {
 }
 
 TEST(ConfigParserTest, HasChecksNestedPath) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     EXPECT_TRUE(parser.has("a.b"));
@@ -256,24 +256,24 @@ TEST(ConfigParserTest, HasChecksNestedPath) {
 
 TEST(ConfigParserTest, BothImplementationsAvailable) {
 #if defined(CS_CONFIG_JSONCPP) && defined(CS_CONFIG_YAMLCPP)
-    containers::config::ConfigParser jsonParser =
-        containers::config::ConfigParserFactory::create(containers::config::ConfigType::Json);
-    containers::config::ConfigParser yamlParser =
-        containers::config::ConfigParserFactory::create(containers::config::ConfigType::Yaml);
+    cs::config::ConfigParser jsonParser =
+        cs::config::ConfigParserFactory::create(cs::config::ConfigType::Json);
+    cs::config::ConfigParser yamlParser =
+        cs::config::ConfigParserFactory::create(cs::config::ConfigType::Yaml);
     EXPECT_TRUE(jsonParser.parseString("{\"a\": 1}").isOk());
     EXPECT_TRUE(yamlParser.parseString("a: 1\n").isOk());
 #endif
 }
 
 TEST(ConfigParserTest, SetAndSaveRoundTrips) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
     ASSERT_TRUE(parser.set<int>("port", 9090).isOk());
 
     const std::string path = tempPath("roundtrip");
     ASSERT_TRUE(parser.save(path).isOk());
 
-    containers::config::ConfigParser reloaded = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser reloaded = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(reloaded.parseFile(path).isOk());
     auto value = reloaded.get<int>("port");
     ASSERT_TRUE(value.isOk());
@@ -283,7 +283,7 @@ TEST(ConfigParserTest, SetAndSaveRoundTrips) {
 }
 
 TEST(ConfigParserTest, SetCreatesMissingKeys) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     ASSERT_TRUE(parser.set<int>("brandNew", 7).isOk());
@@ -294,14 +294,14 @@ TEST(ConfigParserTest, SetCreatesMissingKeys) {
 }
 
 TEST(ConfigParserTest, SetBeforeParseCreatesDocument) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
 
     ASSERT_TRUE(parser.set<int>("port", 1234).isOk());
     EXPECT_EQ(1234, parser.getOr<int>("port", 0));
 }
 
 TEST(ConfigParserTest, SetVectorRoundTrips) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     ASSERT_TRUE(parser.set<std::vector<int>>("nums", std::vector<int>{4, 5, 6}).isOk());
@@ -311,26 +311,26 @@ TEST(ConfigParserTest, SetVectorRoundTrips) {
 }
 
 TEST(ConfigParserTest, ElementAccessRejectsNonArray) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     ASSERT_TRUE(parser.parseString(kSample).isOk());
 
     auto value = parser.get<int>("name", 0);
     ASSERT_TRUE(value.isErr());
-    EXPECT_EQ(containers::config::ConfigStatus::Code::TypeMismatch, value.error().code);
+    EXPECT_EQ(cs::config::ConfigStatus::Code::TypeMismatch, value.error().code);
 }
 
 TEST(ConfigParserTest, ReportsFileNotFound) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     auto result = parser.parseFile("definitely_missing_config_file");
     ASSERT_TRUE(result.isErr());
-    EXPECT_EQ(containers::config::ConfigStatus::Code::FileNotFound, result.error().code);
+    EXPECT_EQ(cs::config::ConfigStatus::Code::FileNotFound, result.error().code);
 }
 
 TEST(ConfigParserTest, ReportsParseError) {
-    containers::config::ConfigParser parser = containers::config::ConfigParserFactory::create(kType);
+    cs::config::ConfigParser parser = cs::config::ConfigParserFactory::create(kType);
     auto result = parser.parseString(kInvalid);
     ASSERT_TRUE(result.isErr());
-    EXPECT_EQ(containers::config::ConfigStatus::Code::ParseError, result.error().code);
+    EXPECT_EQ(cs::config::ConfigStatus::Code::ParseError, result.error().code);
 }
 
 #endif

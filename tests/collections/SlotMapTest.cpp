@@ -1,4 +1,4 @@
-#include <containers/collections/SlotMap.hpp>
+#include <cscore/collections/SlotMap.hpp>
 
 #include <gtest/gtest.h>
 
@@ -6,7 +6,7 @@
 #include <vector>
 
 TEST(SlotMapTest, InsertAndGet) {
-    containers::SlotMap<std::string> map;
+    cs::SlotMap<std::string> map;
     const auto key = map.insert("hello");
 
     ASSERT_TRUE(key.valid());
@@ -18,7 +18,7 @@ TEST(SlotMapTest, InsertAndGet) {
 }
 
 TEST(SlotMapTest, EraseInvalidatesKey) {
-    containers::SlotMap<int> map;
+    cs::SlotMap<int> map;
     const auto key = map.insert(7);
 
     EXPECT_TRUE(map.erase(key));
@@ -29,7 +29,7 @@ TEST(SlotMapTest, EraseInvalidatesKey) {
 }
 
 TEST(SlotMapTest, ReusedSlotGetsNewGeneration) {
-    containers::SlotMap<int> map;
+    cs::SlotMap<int> map;
     const auto oldKey = map.insert(1);
     map.erase(oldKey);
 
@@ -43,7 +43,7 @@ TEST(SlotMapTest, ReusedSlotGetsNewGeneration) {
 }
 
 TEST(SlotMapTest, ClearInvalidatesEveryKey) {
-    containers::SlotMap<int> map;
+    cs::SlotMap<int> map;
     const auto first = map.insert(1);
     const auto second = map.insert(2);
 
@@ -59,7 +59,7 @@ TEST(SlotMapTest, ClearInvalidatesEveryKey) {
 }
 
 TEST(SlotMapTest, ForEachVisitsLiveValuesOnly) {
-    containers::SlotMap<int> map;
+    cs::SlotMap<int> map;
     map.insert(1);
     const auto removed = map.insert(2);
     map.insert(3);
@@ -74,8 +74,8 @@ TEST(SlotMapTest, ForEachVisitsLiveValuesOnly) {
 }
 
 TEST(SlotMapTest, GrowsBeyondInitialSlots) {
-    containers::SlotMap<int> map;
-    std::vector<containers::SlotKey> keys;
+    cs::SlotMap<int> map;
+    std::vector<cs::SlotKey> keys;
     for (int value = 0; value < 32; ++value) {
         keys.push_back(map.insert(value));
     }

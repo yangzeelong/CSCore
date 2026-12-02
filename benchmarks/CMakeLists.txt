@@ -6,12 +6,12 @@ if(NOT ALL_BENCHMARK_SOURCES)
     return()
 endif()
 
-add_executable(containers_benchmarks benchmark_main.cpp ${ALL_BENCHMARK_SOURCES})
-containers_enable_warnings(containers_benchmarks)
-target_link_libraries(containers_benchmarks PRIVATE
-    containers_stdx
-    containers_collections
-    containers_concurrency
+add_executable(cscore_benchmarks benchmark_main.cpp ${ALL_BENCHMARK_SOURCES})
+cscore_enable_warnings(cscore_benchmarks)
+target_link_libraries(cscore_benchmarks PRIVATE
+    cscore_stdx
+    cscore_collections
+    cscore_concurrency
     benchmark::benchmark)
 
-add_test(NAME containers_benchmarks COMMAND containers_benchmarks)
+add_test(NAME cscore_benchmarks COMMAND cscore_benchmarks)

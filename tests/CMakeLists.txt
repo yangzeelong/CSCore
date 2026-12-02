@@ -7,24 +7,24 @@ if(NOT CUR_TEST_SOURCES)
     return()
 endif()
 
-add_executable(containers_tests gtest_main.cpp ${CUR_TEST_SOURCES})
-containers_enable_warnings(containers_tests)
-target_link_libraries(containers_tests PRIVATE
-    containers_stdx
-    containers_collections
-    containers_concurrency
-    containers_cli
+add_executable(cscore_tests gtest_main.cpp ${CUR_TEST_SOURCES})
+cscore_enable_warnings(cscore_tests)
+target_link_libraries(cscore_tests PRIVATE
+    cscore_stdx
+    cscore_collections
+    cscore_concurrency
+    cscore_cli
     GTest::gtest)
 
-add_test(NAME containers_tests COMMAND containers_tests)
+add_test(NAME cscore_tests COMMAND cscore_tests)
 
 if(WITH_CONFIG)
     # No built-in macro: proves a downstream IConfig works on its own.
-    add_executable(containers_config_tests_custom config/ConfigParserTest.cpp gtest_main.cpp)
-    containers_enable_warnings(containers_config_tests_custom)
-    target_link_libraries(containers_config_tests_custom PRIVATE
-        containers_config GTest::gtest)
-    add_test(NAME containers_config_tests_custom COMMAND containers_config_tests_custom)
+    add_executable(cscore_config_tests_custom config/ConfigParserTest.cpp gtest_main.cpp)
+    cscore_enable_warnings(cscore_config_tests_custom)
+    target_link_libraries(cscore_config_tests_custom PRIVATE
+        cscore_config GTest::gtest)
+    add_test(NAME cscore_config_tests_custom COMMAND cscore_config_tests_custom)
 endif()
 
 set(CONFIG_TEST_SOURCES
@@ -33,30 +33,30 @@ set(CONFIG_TEST_SOURCES
     config/ConfigSerdeTest.cpp)
 
 if(WITH_CONFIG_JSONCPP)
-    add_executable(containers_config_tests_json ${CONFIG_TEST_SOURCES} gtest_main.cpp)
-    containers_enable_warnings(containers_config_tests_json)
-    target_compile_definitions(containers_config_tests_json PRIVATE CS_CONFIG_JSONCPP)
-    target_link_libraries(containers_config_tests_json PRIVATE
-        containers_config jsoncpp_static GTest::gtest)
-    add_test(NAME containers_config_tests_json COMMAND containers_config_tests_json)
+    add_executable(cscore_config_tests_json ${CONFIG_TEST_SOURCES} gtest_main.cpp)
+    cscore_enable_warnings(cscore_config_tests_json)
+    target_compile_definitions(cscore_config_tests_json PRIVATE CS_CONFIG_JSONCPP)
+    target_link_libraries(cscore_config_tests_json PRIVATE
+        cscore_config jsoncpp_static GTest::gtest)
+    add_test(NAME cscore_config_tests_json COMMAND cscore_config_tests_json)
 endif()
 
 if(WITH_CONFIG_YAMLCPP)
-    add_executable(containers_config_tests_yaml ${CONFIG_TEST_SOURCES} gtest_main.cpp)
-    containers_enable_warnings(containers_config_tests_yaml)
-    target_compile_definitions(containers_config_tests_yaml PRIVATE CS_CONFIG_YAMLCPP)
-    target_link_libraries(containers_config_tests_yaml PRIVATE
-        containers_config yaml-cpp::yaml-cpp GTest::gtest)
-    add_test(NAME containers_config_tests_yaml COMMAND containers_config_tests_yaml)
+    add_executable(cscore_config_tests_yaml ${CONFIG_TEST_SOURCES} gtest_main.cpp)
+    cscore_enable_warnings(cscore_config_tests_yaml)
+    target_compile_definitions(cscore_config_tests_yaml PRIVATE CS_CONFIG_YAMLCPP)
+    target_link_libraries(cscore_config_tests_yaml PRIVATE
+        cscore_config yaml-cpp::yaml-cpp GTest::gtest)
+    add_test(NAME cscore_config_tests_yaml COMMAND cscore_config_tests_yaml)
 endif()
 
 if(WITH_CONFIG_JSONCPP AND WITH_CONFIG_YAMLCPP)
     # Both implementations in one binary: proves one application can use both.
-    add_executable(containers_config_tests_both ${CONFIG_TEST_SOURCES} gtest_main.cpp)
-    containers_enable_warnings(containers_config_tests_both)
-    target_compile_definitions(containers_config_tests_both PRIVATE
+    add_executable(cscore_config_tests_both ${CONFIG_TEST_SOURCES} gtest_main.cpp)
+    cscore_enable_warnings(cscore_config_tests_both)
+    target_compile_definitions(cscore_config_tests_both PRIVATE
         CS_CONFIG_JSONCPP CS_CONFIG_YAMLCPP)
-    target_link_libraries(containers_config_tests_both PRIVATE
-        containers_config jsoncpp_static yaml-cpp::yaml-cpp GTest::gtest)
-    add_test(NAME containers_config_tests_both COMMAND containers_config_tests_both)
+    target_link_libraries(cscore_config_tests_both PRIVATE
+        cscore_config jsoncpp_static yaml-cpp::yaml-cpp GTest::gtest)
+    add_test(NAME cscore_config_tests_both COMMAND cscore_config_tests_both)
 endif()

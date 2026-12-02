@@ -1,4 +1,4 @@
-#include <containers/stdx/SharedStr.hpp>
+#include <cscore/stdx/SharedStr.hpp>
 
 #include <gtest/gtest.h>
 
@@ -6,7 +6,7 @@
 #include <unordered_set>
 
 TEST(SharedStrTest, CopyOwnsText) {
-    containers::SharedStr text = containers::SharedStr::Copy(std::string("hello"));
+    cs::SharedStr text = cs::SharedStr::Copy(std::string("hello"));
 
     EXPECT_EQ(5u, text.size());
     EXPECT_FALSE(text.empty());
@@ -14,22 +14,22 @@ TEST(SharedStrTest, CopyOwnsText) {
 }
 
 TEST(SharedStrTest, FromLiteral) {
-    containers::SharedStr text = containers::SharedStr::From("literal");
+    cs::SharedStr text = cs::SharedStr::From("literal");
 
     EXPECT_EQ("literal", text.toString());
 }
 
 TEST(SharedStrTest, CloneSharesStorage) {
-    containers::SharedStr text = containers::SharedStr::From("payload");
-    containers::SharedStr clone = text.clone();
+    cs::SharedStr text = cs::SharedStr::From("payload");
+    cs::SharedStr clone = text.clone();
 
     EXPECT_EQ(text.data(), clone.data());
     EXPECT_EQ(text, clone);
 }
 
 TEST(SharedStrTest, SliceSharesStorage) {
-    containers::SharedStr text = containers::SharedStr::From("abcdef");
-    containers::SharedStr slice = text.slice(2, 3);
+    cs::SharedStr text = cs::SharedStr::From("abcdef");
+    cs::SharedStr slice = text.slice(2, 3);
 
     EXPECT_EQ(3u, slice.size());
     EXPECT_EQ(text.data() + 2, slice.data());
@@ -37,22 +37,22 @@ TEST(SharedStrTest, SliceSharesStorage) {
 }
 
 TEST(SharedStrTest, ComparesAgainstString) {
-    containers::SharedStr text = containers::SharedStr::From("compare");
+    cs::SharedStr text = cs::SharedStr::From("compare");
 
     EXPECT_EQ(std::string("compare"), text);
     EXPECT_TRUE(text == std::string("compare"));
     EXPECT_TRUE(text != std::string("other"));
 
-    const containers::SharedStr empty;
+    const cs::SharedStr empty;
     EXPECT_TRUE(empty.empty());
     EXPECT_EQ(std::string(), empty);
 }
 
 TEST(SharedStrTest, HashesByContent) {
-    containers::SharedStr first = containers::SharedStr::From("key");
-    containers::SharedStr second = containers::SharedStr::Copy(std::string("ke") + "y");
+    cs::SharedStr first = cs::SharedStr::From("key");
+    cs::SharedStr second = cs::SharedStr::Copy(std::string("ke") + "y");
 
-    std::unordered_set<containers::SharedStr, containers::SharedStrHash> values;
+    std::unordered_set<cs::SharedStr, cs::SharedStrHash> values;
     values.insert(first);
     values.insert(second);
 
@@ -62,7 +62,7 @@ TEST(SharedStrTest, HashesByContent) {
 
 TEST(SharedStrTest, OwnedMovesText) {
     std::string source = "owned";
-    containers::SharedStr text = containers::SharedStr::Owned(std::move(source));
+    cs::SharedStr text = cs::SharedStr::Owned(std::move(source));
 
     EXPECT_EQ("owned", text.toString());
 }

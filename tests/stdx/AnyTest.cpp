@@ -1,11 +1,11 @@
-#include "containers/stdx/Any.hpp"
+#include "cscore/stdx/Any.hpp"
 
 #include <gtest/gtest.h>
 
 #include <string>
 #include <utility>
 
-namespace containers {
+namespace cs {
 namespace {
 
 TEST(AnyTest, DefaultConstructedIsEmpty) {
@@ -53,4 +53,4 @@ TEST(AnyTest, ConstAnyAllowsReadOnlyLookup) {
 }
 
 } // namespace
-} // namespace containers
+} // namespace cs

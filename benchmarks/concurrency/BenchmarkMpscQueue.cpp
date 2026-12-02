@@ -1,5 +1,5 @@
-#include "containers/concurrency/ConcurrentQueue.hpp"
-#include "containers/concurrency/MpscQueue.hpp"
+#include "cscore/concurrency/ConcurrentQueue.hpp"
+#include "cscore/concurrency/MpscQueue.hpp"
 
 #include <benchmark/benchmark.h>
 
@@ -9,7 +9,7 @@
 
 namespace {
 
-void ConsumeMpsc(containers::MpscQueue<int>& queue, int items, int& last) {
+void ConsumeMpsc(cs::MpscQueue<int>& queue, int items, int& last) {
     for (int index = 0; index < items; ++index) {
         while (!queue.tryPop(last)) {
             std::this_thread::yield();
@@ -22,7 +22,7 @@ void ConsumeMpsc(containers::MpscQueue<int>& queue, int items, int& last) {
 static void BM_MpscQueueOneProducer(benchmark::State& state) {
     const int items = static_cast<int>(state.range(0));
     for (auto _ : state) {
-        containers::MpscQueue<int> queue(static_cast<std::size_t>(items));
+        cs::MpscQueue<int> queue(static_cast<std::size_t>(items));
         std::thread producer([&queue, items] {
             for (int index = 0; index < items; ++index) {
                 queue.push(index);
@@ -64,7 +64,7 @@ static void BM_MpscQueueMultiProducer(benchmark::State& state) {
     const int producerCount = 4;
     const int perProducer = totalItems / producerCount;
     for (auto _ : state) {
-        containers::MpscQueue<int> queue(static_cast<std::size_t>(totalItems));
+        cs::MpscQueue<int> queue(static_cast<std::size_t>(totalItems));
         std::vector<std::thread> producers;
         for (int producer = 0; producer < producerCount; ++producer) {
             producers.emplace_back([&queue, producer, perProducer] {

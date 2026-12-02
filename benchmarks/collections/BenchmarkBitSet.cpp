@@ -1,4 +1,4 @@
-#include "containers/collections/BitSet.hpp"
+#include "cscore/collections/BitSet.hpp"
 
 #include <benchmark/benchmark.h>
 
@@ -9,7 +9,7 @@
 static void BM_BitSetSetAll(benchmark::State& state) {
     const std::size_t bits = static_cast<std::size_t>(state.range(0));
     for (auto _ : state) {
-        containers::BitSet set(bits);
+        cs::BitSet set(bits);
         for (std::size_t index = 0; index < bits; ++index) {
             set.set(index, true);
         }
@@ -32,7 +32,7 @@ BENCHMARK(BM_VectorBoolSetAll)->Arg(1024)->Arg(65536);
 
 static void BM_BitSetContains(benchmark::State& state) {
     const std::size_t bits = static_cast<std::size_t>(state.range(0));
-    containers::BitSet set(bits, true);
+    cs::BitSet set(bits, true);
     std::size_t hits = 0;
     for (auto _ : state) {
         for (std::size_t index = 0; index < bits; ++index) {
@@ -58,7 +58,7 @@ BENCHMARK(BM_VectorBoolRead)->Arg(1024)->Arg(65536);
 
 static void BM_BitSetCount(benchmark::State& state) {
     const std::size_t bits = static_cast<std::size_t>(state.range(0));
-    containers::BitSet set(bits, true);
+    cs::BitSet set(bits, true);
     for (auto _ : state) {
         std::size_t count = set.count();
         benchmark::DoNotOptimize(count);

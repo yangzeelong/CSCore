@@ -1,4 +1,4 @@
-#include "containers/concurrency/MpscQueue.hpp"
+#include "cscore/concurrency/MpscQueue.hpp"
 
 #include <gtest/gtest.h>
 
@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <vector>
 
-using containers::MpscQueue;
+using cs::MpscQueue;
 
 namespace {
 

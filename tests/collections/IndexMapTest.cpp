@@ -1,4 +1,4 @@
-#include <containers/collections/IndexMap.hpp>
+#include <cscore/collections/IndexMap.hpp>
 
 #include <gtest/gtest.h>
 
@@ -6,7 +6,7 @@
 #include <vector>
 
 TEST(IndexMapTest, KeepsInsertionOrder) {
-    containers::IndexMap<std::string, int> map;
+    cs::IndexMap<std::string, int> map;
     map.insert("first", 1);
     map.insert("second", 2);
     map.insert("third", 3);
@@ -26,7 +26,7 @@ TEST(IndexMapTest, KeepsInsertionOrder) {
 }
 
 TEST(IndexMapTest, InsertReplacesValueWithoutMovingPosition) {
-    containers::IndexMap<std::string, int> map;
+    cs::IndexMap<std::string, int> map;
     EXPECT_TRUE(map.insert("a", 1));
     EXPECT_TRUE(map.insert("b", 2));
     EXPECT_FALSE(map.insert("a", 10));
@@ -37,7 +37,7 @@ TEST(IndexMapTest, InsertReplacesValueWithoutMovingPosition) {
 }
 
 TEST(IndexMapTest, FindAndContains) {
-    containers::IndexMap<int, int> map;
+    cs::IndexMap<int, int> map;
     map.insert(7, 70);
 
     ASSERT_NE(nullptr, map.find(7));
@@ -48,7 +48,7 @@ TEST(IndexMapTest, FindAndContains) {
 }
 
 TEST(IndexMapTest, SubscriptInsertsDefaultValue) {
-    containers::IndexMap<std::string, int> map;
+    cs::IndexMap<std::string, int> map;
     map["a"] = 1;
     map["b"] = 2;
 
@@ -58,7 +58,7 @@ TEST(IndexMapTest, SubscriptInsertsDefaultValue) {
 }
 
 TEST(IndexMapTest, ErasePreservesOrder) {
-    containers::IndexMap<std::string, int> map;
+    cs::IndexMap<std::string, int> map;
     map.insert("a", 1);
     map.insert("b", 2);
     map.insert("c", 3);
@@ -72,7 +72,7 @@ TEST(IndexMapTest, ErasePreservesOrder) {
 }
 
 TEST(IndexMapTest, SwapEraseMovesLastEntryIntoHole) {
-    containers::IndexMap<std::string, int> map;
+    cs::IndexMap<std::string, int> map;
     map.insert("a", 1);
     map.insert("b", 2);
     map.insert("c", 3);
@@ -86,7 +86,7 @@ TEST(IndexMapTest, SwapEraseMovesLastEntryIntoHole) {
 }
 
 TEST(IndexMapTest, ClearAndEmpty) {
-    containers::IndexMap<int, int> map;
+    cs::IndexMap<int, int> map;
     map.insert(1, 1);
     map.insert(2, 2);
     map.clear();

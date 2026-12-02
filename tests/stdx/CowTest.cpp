@@ -1,4 +1,4 @@
-#include <containers/stdx/Cow.hpp>
+#include <cscore/stdx/Cow.hpp>
 
 #include <gtest/gtest.h>
 
@@ -8,7 +8,7 @@
 
 TEST(CowTest, BorrowedReadsWithoutOwning) {
     const std::string source = "borrowed";
-    containers::Cow<std::string> cow = containers::Cow<std::string>::Borrowed(source);
+    cs::Cow<std::string> cow = cs::Cow<std::string>::Borrowed(source);
 
     EXPECT_TRUE(cow.isBorrowed());
     EXPECT_FALSE(cow.isOwned());
@@ -19,7 +19,7 @@ TEST(CowTest, BorrowedReadsWithoutOwning) {
 
 TEST(CowTest, ToMutDetachesBorrowedValue) {
     std::vector<int> source(4, 1);
-    auto cow = containers::Cow<std::vector<int>>::Borrowed(source);
+    auto cow = cs::Cow<std::vector<int>>::Borrowed(source);
 
     cow.toMut()[0] = 42;
 
@@ -29,7 +29,7 @@ TEST(CowTest, ToMutDetachesBorrowedValue) {
 }
 
 TEST(CowTest, CopiedOwnedCowSharesUntilMutation) {
-    auto original = containers::Cow<std::string>::Owned(std::string("shared"));
+    auto original = cs::Cow<std::string>::Owned(std::string("shared"));
     auto copy = original;
 
     EXPECT_EQ(original.get().c_str(), copy.get().c_str());
@@ -41,7 +41,7 @@ TEST(CowTest, CopiedOwnedCowSharesUntilMutation) {
 }
 
 TEST(CowTest, IntoOwnedMovesUniqueOwner) {
-    auto cow = containers::Cow<std::string>::Owned(std::string("move me"));
+    auto cow = cs::Cow<std::string>::Owned(std::string("move me"));
 
     const std::string moved = cow.intoOwned();
 
@@ -49,7 +49,7 @@ TEST(CowTest, IntoOwnedMovesUniqueOwner) {
 }
 
 TEST(CowTest, IntoOwnedCopiesSharedOwner) {
-    auto original = containers::Cow<std::string>::Owned(std::string("copy me"));
+    auto original = cs::Cow<std::string>::Owned(std::string("copy me"));
     auto copy = original;
 
     const std::string copied = copy.intoOwned();
@@ -60,7 +60,7 @@ TEST(CowTest, IntoOwnedCopiesSharedOwner) {
 
 TEST(CowTest, SharedKeepsOwnerAlive) {
     auto owner = std::make_shared<std::string>("owned elsewhere");
-    auto cow = containers::Cow<std::string>::Shared(owner);
+    auto cow = cs::Cow<std::string>::Shared(owner);
 
     owner.reset();
 

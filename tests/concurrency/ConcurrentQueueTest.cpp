@@ -1,4 +1,4 @@
-#include "containers/concurrency/ConcurrentQueue.hpp"
+#include "cscore/concurrency/ConcurrentQueue.hpp"
 
 #include <gtest/gtest.h>
 

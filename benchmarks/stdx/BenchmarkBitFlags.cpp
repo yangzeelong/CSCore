@@ -1,6 +1,6 @@
 #include <benchmark/benchmark.h>
 
-#include <containers/stdx/BitFlags.hpp>
+#include <cscore/stdx/BitFlags.hpp>
 
 #include <cstdint>
 
@@ -12,7 +12,7 @@ enum class Stage : std::uint32_t {
     Serialize = 1u << 2,
 };
 
-using Stages = containers::BitFlags<Stage>;
+using Stages = cs::BitFlags<Stage>;
 
 void BM_BitFlagsContains(benchmark::State& state) {
     const Stages flags = Stages::Of(Stage::Parse) | Stages::Of(Stage::Serialize);

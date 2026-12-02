@@ -1,4 +1,4 @@
-#include <containers/stdx/BitFlags.hpp>
+#include <cscore/stdx/BitFlags.hpp>
 
 #include <gtest/gtest.h>
 
@@ -12,7 +12,7 @@ enum class Permission : std::uint32_t {
     Execute = 1u << 2,
 };
 
-using Permissions = containers::BitFlags<Permission>;
+using Permissions = cs::BitFlags<Permission>;
 
 } // namespace
 
@@ -48,7 +48,7 @@ TEST(BitFlagsTest, CombinesWithOperators) {
 }
 
 TEST(BitFlagsTest, FlagsHelperCombinesEnums) {
-    const auto readWrite = containers::Flags(Permission::Read, Permission::Write);
+    const auto readWrite = cs::Flags(Permission::Read, Permission::Write);
 
     EXPECT_TRUE(readWrite.contains(Permission::Read));
     EXPECT_TRUE(readWrite.contains(Permission::Write));
