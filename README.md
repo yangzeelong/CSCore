@@ -113,6 +113,12 @@ The include tree mirrors the API groups — `stdx/`, `collections/`,
     returns a parser with one API for both. Define `BB_CONFIG_JSONCPP`
     and/or `BB_CONFIG_YAMLCPP` to compile them in; both can be enabled
     in the same application.
+*   **INI implementation** — `ConfigParserFactory::create(ConfigType::Ini)` is
+    always available and has no third-party dependency. Sections map to dotted
+    paths (`[server]` + `port=8080` → `server.port`), values are untyped text,
+    and comments are full-line `#` only. Arrays are comma-separated plain text:
+    items are trimmed and may not be empty or contain a comma, so quotes are not
+    an escape mechanism inside an array.
 *   **Custom implementations** — implement `IConfig` and register it under any
     name with `BB_CONFIG_REGISTER("toml", MyTomlConfig)`, then use
     `ConfigParserFactory::create("toml")`. No built-in implementation has to be
@@ -170,7 +176,7 @@ the narrowest group you need, or on the umbrella target:
 | `BB::Core::collections` | `collections/*.hpp` | `BB::Core::stdx` |
 | `BB::Core::concurrency` | `concurrency/*.hpp` | `BB::Core::stdx` |
 | `BB::Core::cli` | `cli/*.hpp` | `BB::Core::stdx` |
-| `BB::Core::config` | `config/*.hpp` | `BB::Core::stdx`, `BB::Core::common` + jsoncpp / yaml-cpp |
+| `BB::Core::config` | `config/*.hpp` | `BB::Core::stdx`, `BB::Core::common` + jsoncpp / yaml-cpp (INI needs neither) |
 | `BB::Core` | all of the above except `config` (umbrella) | the group targets |
 
 ```cmake
@@ -188,6 +194,8 @@ the umbrella.
 `config/` is opt-in. Configure with `-DWITH_CONFIG=ON`; add
 `-DWITH_CONFIG_JSONCPP=ON` and/or `-DWITH_CONFIG_YAMLCPP=ON` for the built-in
 implementations (a project that only registers its own `IConfig` needs neither).
+The INI implementation is built in and has no third-party dependency, so
+`ConfigType::Ini` works with just `-DWITH_CONFIG=ON`.
 The dependencies are fetched with `FetchContent` (`cmake/3rdparty/jsoncpp.cmake`,
 `cmake/3rdparty/yamlcpp.cmake`). `BB::Core` does not link
 `BB::Core::config`, so the umbrella stays dependency-free.
@@ -196,7 +204,7 @@ The installed package ships the config headers but not jsoncpp / yaml-cpp
 themselves, so a downstream project that uses the built-in implementations must
 provide those two libraries (and define `BB_CONFIG_JSONCPP` /
 `BB_CONFIG_YAMLCPP` itself). A project that registers only its own `IConfig`
-needs neither.
+needs neither. The INI implementation needs no extra library.
 
 ## Repository Layout
 
@@ -207,7 +215,7 @@ needs neither.
 | `include/bbcore/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
 | `include/bbcore/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
 | `include/bbcore/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
-| `include/bbcore/config/` | Configuration parsing: `ConfigParserFactory.hpp` (public entry), `IConfig.hpp` (config interface), `ConfigRegistry.hpp` (registry + macro), `ConfigSerde.hpp` (struct registration), `ConfigTypes.hpp`, `ConfigValue.hpp`, `detail/ConfigParser.hpp` (internal facade), `detail/KeyPath.hpp`, `detail/JsonConfig.hpp`, `detail/YamlConfig.hpp` |
+| `include/bbcore/config/` | Configuration parsing: `ConfigParserFactory.hpp` (public entry), `IConfig.hpp` (config interface), `ConfigRegistry.hpp` (registry + macro), `ConfigSerde.hpp` (struct registration), `ConfigTypes.hpp`, `ConfigValue.hpp`, `detail/ConfigParser.hpp` (internal facade), `detail/KeyPath.hpp`, `detail/JsonConfig.hpp`, `detail/YamlConfig.hpp`, `detail/IniConfig.hpp` |
 | `include/bbcore/CompilerFeatures.hpp` | `BB_NODISCARD` feature shim shared by the headers |
 | `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`, `config/`) + `gtest_main.cpp` runner |
 | `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`stdx/`, `collections/`, `concurrency/`) |
@@ -229,7 +237,7 @@ Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
 `AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `SharedStrTest`,
 `IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`,
 `CommandParserTest`, `CommandValueTest`, `CommandArgsTest`, `ConfigParserTest`,
-`ConfigValueTest`, `ConfigSerdeTest`.
+`ConfigValueTest`, `ConfigSerdeTest`, `IniConfigTest`.
 Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into
 `bb-core-tests`, so a new test file is picked up automatically.

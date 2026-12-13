@@ -19,8 +19,8 @@
 - `cli/`：**命令行解析**——`CommandParser` / `CommandOption<T>` / `CommandFlag`，
   同时提供 Python argparse 风格的 `addArgument` / `parseArgs` / `CommandArgs`；
   值转换走 `CommandValue<T>` 特化（整数、浮点、bool、string、vector，以及自定义类型）。
-- `config/`：**配置解析**——`ConfigParserFactory::create(ConfigType::Json/Yaml)`，jsoncpp /
-  yaml-cpp 双实现可同时编入；实现走 `IConfig` 接口 + `BB_CONFIG_REGISTER`
+- `config/`：**配置解析**——`ConfigParserFactory::create(ConfigType::Json/Yaml/Ini)`，jsoncpp /
+  yaml-cpp 双实现可同时编入，INI 实现零依赖、始终内置；实现走 `IConfig` 接口 + `BB_CONFIG_REGISTER`
   注册宏，下游可注册自定义实现（`ConfigParserFactory::create("toml")`）；`ConfigValue<T>` 特化，
   支持嵌套路径、`get<T>(key, index)` 取数组元素、`BB_CONFIG_SERDE` 结构体解析
   （字段默认必选，`BB_OPT` 标记可选）、环境变量优先、写回。
@@ -30,7 +30,7 @@
 框架的机器上验证。
 
 测试代码统一放在 `tests/` 下（按组件分组），`*Test.cpp` 后缀自动归入 `bb-core-tests`；
-`tests/config/` 例外，走独立的 `bb-core-config-tests-*` target（需要可选后端）。
+`tests/config/` 例外，走独立的 `bb-core-config-tests-*` target（json/yaml 需要可选后端，INI 走 `bb-core-config-tests-ini`）。
 第三方依赖：googletest（单测）、google benchmark（基准），以及可选的 jsoncpp /
 yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchContent 引入。
 
@@ -41,8 +41,8 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | `include/bbcore/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
 | `include/bbcore/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread） |
 | `include/bbcore/cli/` | 命令行解析（CommandParser、CommandOption&lt;T&gt;、CommandFlag、CommandValue&lt;T&gt;） |
-| `include/bbcore/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig） |
-| `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `bb-core-tests`；config 走独立 target `bb-core-config-tests-custom/json/yaml`） |
+| `include/bbcore/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig、detail/IniConfig） |
+| `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `bb-core-tests`；config 走独立 target `bb-core-config-tests-custom/ini/json/yaml`） |
 | `benchmarks/` | Google Benchmark（同样按组件分组）+ `benchmark_main.cpp` |
 | `examples/consumer/` | 独立下游工程：`find_package(bb-core CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
 | `cmake/` | `include.cmake`、`Utils.cmake`、`Summary.cmake`、`3rdparty/*.cmake`、`bb-coreConfig.cmake.in` |
@@ -68,7 +68,7 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | SlotMap | `include/bbcore/collections/SlotMap.hpp` |
 | BitSet（动态位集） | `include/bbcore/collections/BitSet.hpp` |
 | 命令行解析 | `include/bbcore/cli/CommandParser.hpp` |
-| 配置解析 | `include/bbcore/config/ConfigParserFactory.hpp`（对外入口）+ `IConfig.hpp`（配置接口）+ `ConfigRegistry.hpp`（注册表/宏）+ `ConfigSerde.hpp`（结构体注册宏）+ `ConfigTypes.hpp` / `ConfigValue.hpp` + `detail/ConfigParser.hpp`（内部 facade）/ `detail/KeyPath.hpp` / `detail/JsonConfig.hpp` / `detail/YamlConfig.hpp` |
+| 配置解析 | `include/bbcore/config/ConfigParserFactory.hpp`（对外入口）+ `IConfig.hpp`（配置接口）+ `ConfigRegistry.hpp`（注册表/宏）+ `ConfigSerde.hpp`（结构体注册宏）+ `ConfigTypes.hpp` / `ConfigValue.hpp` + `detail/ConfigParser.hpp`（内部 facade）/ `detail/KeyPath.hpp` / `detail/JsonConfig.hpp` / `detail/YamlConfig.hpp` / `detail/IniConfig.hpp` |
 | 并发队列 / 无锁 SPSC 环形队列 | `include/bbcore/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
 | 无锁 MPSC 环形队列 | `include/bbcore/concurrency/MpscQueue.hpp` |
 | Thread / ScopedThread（RAII 线程） | `include/bbcore/concurrency/Thread.hpp` |
@@ -104,7 +104,8 @@ cmake --build build --parallel 16
 
 `config/` 默认不参与构建；需要时加 `-DWITH_CONFIG=ON`，内置后端再选
 `-DWITH_CONFIG_JSONCPP=ON` 或 `-DWITH_CONFIG_YAMLCPP=ON`（只用自定义实现时
-两个都不选）。依赖通过 `cmake/3rdparty/jsoncpp.cmake` / `yamlcpp.cmake` 的
+两个都不选）。INI 实现零依赖、始终内置，`-DWITH_CONFIG=ON` 即可用
+`ConfigType::Ini`。依赖通过 `cmake/3rdparty/jsoncpp.cmake` / `yamlcpp.cmake` 的
 FetchContent 拉取（jsoncpp 1.9.5 / yaml-cpp 0.8.0）。
 
 `bb-core-tests`、`bb-core-benchmarks` 这些 first-party 目标
@@ -229,7 +230,7 @@ ctest --test-dir build --output-on-failure
   `NonZeroTest`、`SmallVecTest`、`AtomicSharedPtrTest`、`ThreadTest`、`ScopedThreadTest`、`SharedStrTest`、
   `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、
   `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`ConfigParserTest`、
-  `ConfigValueTest`、`ConfigSerdeTest`。
+  `ConfigValueTest`、`ConfigSerdeTest`、`IniConfigTest`。
 - 改头（解析、队列、唤醒）**必须**跑测试；不要为了变绿去改测试语义，
   要么修实现，要么先说明测试断言本身错了。
 - 基准冒烟（CI 同款）：

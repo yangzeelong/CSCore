@@ -10,6 +10,7 @@
 #include "bbcore/config/ConfigRegistry.hpp"
 #include "bbcore/config/ConfigTypes.hpp"
 #include "bbcore/config/detail/ConfigParser.hpp"
+#include "bbcore/config/detail/IniConfig.hpp"
 
 // Pull in the built-in implementations that are enabled for this build.
 // Downstream projects that only use their own IConfig can leave both macros
@@ -31,6 +32,10 @@ namespace detail {
 // depending on static-initialization order, and keeps a static-linked backend
 // translation unit from being discarded by the linker.
 inline bool registerBuiltinConfigs() {
+    // INI has no third-party dependency, so it is always available.
+    ConfigRegistry::registerConfig("ini", []() {
+        return std::unique_ptr<IConfig>(new IniConfig());
+    });
 #if defined(BB_CONFIG_JSONCPP)
     ConfigRegistry::registerConfig("json", []() {
         return std::unique_ptr<IConfig>(new JsonConfig());
