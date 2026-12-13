@@ -10,7 +10,7 @@ namespace config {
 enum class ConfigNodeType { String, Bool, Int, UInt, Double, Array };
 
 // Built-in config implementations selectable at runtime.
-enum class ConfigType { Json, Yaml };
+enum class ConfigType { Json, Yaml, Ini };
 
 // Registration name used by ConfigRegistry. ConfigType is a convenience for
 // the built-in implementations; downstream ones register under their own name.
@@ -20,6 +20,8 @@ inline const char* toString(ConfigType type) {
             return "json";
         case ConfigType::Yaml:
             return "yaml";
+        case ConfigType::Ini:
+            return "ini";
     }
     return "";
 }

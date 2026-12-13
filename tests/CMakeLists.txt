@@ -25,6 +25,18 @@ if(WITH_CONFIG)
     target_link_libraries(bb-core-config-tests-custom PRIVATE
         bb-core-config GTest::gtest)
     add_test(NAME bb-core-config-tests-custom COMMAND bb-core-config-tests-custom)
+
+    # INI is built in and has no third-party dependency, so it gets its own
+    # target that runs even when no json/yaml backend is enabled.
+    add_executable(bb-core-config-tests-ini config/IniConfigTest.cpp gtest_main.cpp)
+    bb_core_enable_warnings(bb-core-config-tests-ini)
+    if(MSVC)
+        # BB_CONFIG_SERDE relies on the conforming preprocessor.
+        target_compile_options(bb-core-config-tests-ini PRIVATE /Zc:preprocessor)
+    endif()
+    target_link_libraries(bb-core-config-tests-ini PRIVATE
+        bb-core-config GTest::gtest)
+    add_test(NAME bb-core-config-tests-ini COMMAND bb-core-config-tests-ini)
 endif()
 
 set(CONFIG_TEST_SOURCES
