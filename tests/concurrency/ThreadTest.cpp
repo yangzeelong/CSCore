@@ -1,4 +1,4 @@
-#include "containers/concurrency/Thread.hpp"
+#include "bbcore/concurrency/Thread.hpp"
 
 #include <gtest/gtest.h>
 
@@ -9,8 +9,8 @@
 #include <type_traits>
 #include <utility>
 
-using containers::ScopedThread;
-using containers::Thread;
+using bbcore::ScopedThread;
+using bbcore::Thread;
 
 TEST(ThreadTest, RunsCallableAndJoins) {
     std::atomic<int> value(0);

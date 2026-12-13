@@ -7,24 +7,24 @@ if(NOT CUR_TEST_SOURCES)
     return()
 endif()
 
-add_executable(containers_tests gtest_main.cpp ${CUR_TEST_SOURCES})
-containers_enable_warnings(containers_tests)
-target_link_libraries(containers_tests PRIVATE
-    containers_stdx
-    containers_collections
-    containers_concurrency
-    containers_cli
+add_executable(bb-core-tests gtest_main.cpp ${CUR_TEST_SOURCES})
+bb_core_enable_warnings(bb-core-tests)
+target_link_libraries(bb-core-tests PRIVATE
+    bb-core-stdx
+    bb-core-collections
+    bb-core-concurrency
+    bb-core-cli
     GTest::gtest)
 
-add_test(NAME containers_tests COMMAND containers_tests)
+add_test(NAME bb-core-tests COMMAND bb-core-tests)
 
 if(WITH_CONFIG)
     # No built-in macro: proves a downstream IConfig works on its own.
-    add_executable(containers_config_tests_custom config/ConfigParserTest.cpp gtest_main.cpp)
-    containers_enable_warnings(containers_config_tests_custom)
-    target_link_libraries(containers_config_tests_custom PRIVATE
-        containers_config GTest::gtest)
-    add_test(NAME containers_config_tests_custom COMMAND containers_config_tests_custom)
+    add_executable(bb-core-config-tests-custom config/ConfigParserTest.cpp gtest_main.cpp)
+    bb_core_enable_warnings(bb-core-config-tests-custom)
+    target_link_libraries(bb-core-config-tests-custom PRIVATE
+        bb-core-config GTest::gtest)
+    add_test(NAME bb-core-config-tests-custom COMMAND bb-core-config-tests-custom)
 endif()
 
 set(CONFIG_TEST_SOURCES
@@ -33,30 +33,30 @@ set(CONFIG_TEST_SOURCES
     config/ConfigSerdeTest.cpp)
 
 if(WITH_CONFIG_JSONCPP)
-    add_executable(containers_config_tests_json ${CONFIG_TEST_SOURCES} gtest_main.cpp)
-    containers_enable_warnings(containers_config_tests_json)
-    target_compile_definitions(containers_config_tests_json PRIVATE CS_CONFIG_JSONCPP)
-    target_link_libraries(containers_config_tests_json PRIVATE
-        containers_config jsoncpp_static GTest::gtest)
-    add_test(NAME containers_config_tests_json COMMAND containers_config_tests_json)
+    add_executable(bb-core-config-tests-json ${CONFIG_TEST_SOURCES} gtest_main.cpp)
+    bb_core_enable_warnings(bb-core-config-tests-json)
+    target_compile_definitions(bb-core-config-tests-json PRIVATE BB_CONFIG_JSONCPP)
+    target_link_libraries(bb-core-config-tests-json PRIVATE
+        bb-core-config jsoncpp_static GTest::gtest)
+    add_test(NAME bb-core-config-tests-json COMMAND bb-core-config-tests-json)
 endif()
 
 if(WITH_CONFIG_YAMLCPP)
-    add_executable(containers_config_tests_yaml ${CONFIG_TEST_SOURCES} gtest_main.cpp)
-    containers_enable_warnings(containers_config_tests_yaml)
-    target_compile_definitions(containers_config_tests_yaml PRIVATE CS_CONFIG_YAMLCPP)
-    target_link_libraries(containers_config_tests_yaml PRIVATE
-        containers_config yaml-cpp::yaml-cpp GTest::gtest)
-    add_test(NAME containers_config_tests_yaml COMMAND containers_config_tests_yaml)
+    add_executable(bb-core-config-tests-yaml ${CONFIG_TEST_SOURCES} gtest_main.cpp)
+    bb_core_enable_warnings(bb-core-config-tests-yaml)
+    target_compile_definitions(bb-core-config-tests-yaml PRIVATE BB_CONFIG_YAMLCPP)
+    target_link_libraries(bb-core-config-tests-yaml PRIVATE
+        bb-core-config yaml-cpp::yaml-cpp GTest::gtest)
+    add_test(NAME bb-core-config-tests-yaml COMMAND bb-core-config-tests-yaml)
 endif()
 
 if(WITH_CONFIG_JSONCPP AND WITH_CONFIG_YAMLCPP)
     # Both implementations in one binary: proves one application can use both.
-    add_executable(containers_config_tests_both ${CONFIG_TEST_SOURCES} gtest_main.cpp)
-    containers_enable_warnings(containers_config_tests_both)
-    target_compile_definitions(containers_config_tests_both PRIVATE
-        CS_CONFIG_JSONCPP CS_CONFIG_YAMLCPP)
-    target_link_libraries(containers_config_tests_both PRIVATE
-        containers_config jsoncpp_static yaml-cpp::yaml-cpp GTest::gtest)
-    add_test(NAME containers_config_tests_both COMMAND containers_config_tests_both)
+    add_executable(bb-core-config-tests-both ${CONFIG_TEST_SOURCES} gtest_main.cpp)
+    bb_core_enable_warnings(bb-core-config-tests-both)
+    target_compile_definitions(bb-core-config-tests-both PRIVATE
+        BB_CONFIG_JSONCPP BB_CONFIG_YAMLCPP)
+    target_link_libraries(bb-core-config-tests-both PRIVATE
+        bb-core-config jsoncpp_static yaml-cpp::yaml-cpp GTest::gtest)
+    add_test(NAME bb-core-config-tests-both COMMAND bb-core-config-tests-both)
 endif()

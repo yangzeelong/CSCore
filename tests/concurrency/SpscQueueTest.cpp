@@ -1,5 +1,5 @@
-#include "containers/concurrency/ConcurrentQueue.hpp"
-#include "containers/concurrency/SpscQueue.hpp"
+#include "bbcore/concurrency/ConcurrentQueue.hpp"
+#include "bbcore/concurrency/SpscQueue.hpp"
 
 #include <gtest/gtest.h>
 
@@ -11,7 +11,7 @@
 
 namespace {
 
-using namespace containers;
+using namespace bbcore;
 
 TEST(SpscQueueTest, FifoOrderIsPreserved) {
     SpscQueue<int> queue(4);

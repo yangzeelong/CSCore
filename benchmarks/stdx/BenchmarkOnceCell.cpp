@@ -1,11 +1,11 @@
 #include <benchmark/benchmark.h>
 
-#include <containers/stdx/OnceCell.hpp>
+#include <bbcore/stdx/OnceCell.hpp>
 
 namespace {
 
 void BM_OnceCellGet(benchmark::State& state) {
-    containers::OnceCell<int> cell;
+    bbcore::OnceCell<int> cell;
     cell.getOrInit([] { return 1; });
 
     for (auto _ : state) {
@@ -14,7 +14,7 @@ void BM_OnceCellGet(benchmark::State& state) {
 }
 
 void BM_LazyGet(benchmark::State& state) {
-    containers::Lazy<int> lazy([] { return 1; });
+    bbcore::Lazy<int> lazy([] { return 1; });
     benchmark::DoNotOptimize(lazy.get());
 
     for (auto _ : state) {
