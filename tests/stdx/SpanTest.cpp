@@ -57,6 +57,18 @@ TEST(SpanTest, ConstructFromPointersAndArrays) {
     EXPECT_EQ(fromRange[0], 20);
     EXPECT_EQ(fromRange[1], 30);
 
+    // Literal 0 must unambiguously match (pointer, size_type) rather than (pointer, pointer).
+    Span<int> zeroFromRaw(raw, 0);
+    EXPECT_TRUE(zeroFromRaw.empty());
+    EXPECT_EQ(zeroFromRaw.data(), raw);
+
+    Span<int> zeroFromNull(nullptr, 0);
+    EXPECT_TRUE(zeroFromNull.empty());
+    EXPECT_EQ(zeroFromNull.data(), nullptr);
+
+    Span<const int> constFromRange(raw, raw + 4);
+    EXPECT_EQ(constFromRange.size(), 4u);
+
     Span<int> fromCArray(raw);
     EXPECT_EQ(fromCArray.size(), 4u);
     fromCArray[2] = 99;

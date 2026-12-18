@@ -5,7 +5,9 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <type_traits>
 #include <utility>
+#include <vector>
 
 using bbcore::BadVariantAccess;
 using bbcore::InPlaceIndexT;
@@ -140,16 +142,32 @@ TEST(VariantTest, CopyMoveAssignAndLifetime) {
 }
 
 TEST(VariantTest, MoveOnlyAlternative) {
-    Variant<int, std::unique_ptr<int>> v(std::unique_ptr<int>(new int(99)));
+    using MoveOnlyVariant = Variant<int, std::unique_ptr<int>>;
+    EXPECT_FALSE(std::is_copy_constructible<MoveOnlyVariant>::value);
+    EXPECT_FALSE(std::is_copy_assignable<MoveOnlyVariant>::value);
+    EXPECT_TRUE(std::is_nothrow_move_constructible<MoveOnlyVariant>::value);
+    EXPECT_TRUE(std::is_nothrow_move_assignable<MoveOnlyVariant>::value);
+    EXPECT_FALSE((std::is_constructible<MoveOnlyVariant, const std::unique_ptr<int>&>::value));
+    EXPECT_FALSE((std::is_assignable<MoveOnlyVariant&, const std::unique_ptr<int>&>::value));
+
+    MoveOnlyVariant v(std::unique_ptr<int>(new int(99)));
     EXPECT_TRUE(holdsAlternative<std::unique_ptr<int>>(v));
     EXPECT_EQ(*get<std::unique_ptr<int>>(v), 99);
 
-    Variant<int, std::unique_ptr<int>> moved(std::move(v));
+    MoveOnlyVariant moved(std::move(v));
     EXPECT_EQ(*get<std::unique_ptr<int>>(moved), 99);
 
     auto extracted = get<std::unique_ptr<int>>(std::move(moved));
     ASSERT_NE(extracted, nullptr);
     EXPECT_EQ(*extracted, 99);
+
+    // Must work inside std::vector across reallocations (exercises move_if_noexcept).
+    std::vector<MoveOnlyVariant> vec;
+    for (int i = 0; i < 16; ++i) {
+        vec.emplace_back(std::unique_ptr<int>(new int(i)));
+    }
+    EXPECT_EQ(vec.size(), 16u);
+    EXPECT_EQ(*get<std::unique_ptr<int>>(vec[15]), 15);
 }
 
 TEST(VariantTest, VisitAndOverloaded) {

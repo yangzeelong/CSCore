@@ -45,6 +45,7 @@ struct IsCompatibleContainer<
         !IsStdArray<typename std::decay<Container>::type>::value &&
         !std::is_array<typename std::remove_reference<Container>::type>::value &&
         std::is_pointer<decltype(std::declval<Container&>().data())>::value &&
+        !std::is_void<typename std::remove_pointer<decltype(std::declval<Container&>().data())>::type>::value &&
         std::is_convertible<decltype(std::declval<Container&>().size()), std::size_t>::value &&
         IsQualificationConversion<
             typename std::remove_pointer<decltype(std::declval<Container&>().data())>::type,
@@ -78,8 +79,12 @@ public:
     constexpr Span(pointer ptr, size_type count) noexcept
         : m_data(ptr), m_size(count) {}
 
-    constexpr Span(pointer first, pointer last) noexcept
-        : m_data(first), m_size(static_cast<size_type>(last - first)) {}
+    template <typename End,
+              typename std::enable_if<std::is_convertible<End, pointer>::value &&
+                                          !std::is_integral<End>::value,
+                                      int>::type = 0>
+    constexpr Span(pointer first, End last) noexcept
+        : m_data(first), m_size(static_cast<size_type>(static_cast<pointer>(last) - first)) {}
 
     template <size_type N>
     constexpr Span(element_type (&arr)[N]) noexcept : m_data(arr), m_size(N) {}
@@ -87,12 +92,12 @@ public:
     template <typename U,
               size_type N,
               typename std::enable_if<detail::IsQualificationConversion<U, T>::value, int>::type = 0>
-    constexpr Span(std::array<U, N>& arr) noexcept : m_data(arr.data()), m_size(N) {}
+    Span(std::array<U, N>& arr) noexcept : m_data(arr.data()), m_size(N) {}
 
     template <typename U,
               size_type N,
               typename std::enable_if<detail::IsQualificationConversion<const U, T>::value, int>::type = 0>
-    constexpr Span(const std::array<U, N>& arr) noexcept : m_data(arr.data()), m_size(N) {}
+    Span(const std::array<U, N>& arr) noexcept : m_data(arr.data()), m_size(N) {}
 
     template <typename U,
               typename std::enable_if<detail::IsQualificationConversion<U, T>::value, int>::type = 0>
@@ -197,12 +202,12 @@ constexpr Span<T> makeSpan(T (&arr)[N]) noexcept {
 }
 
 template <typename T, std::size_t N>
-constexpr Span<T> makeSpan(std::array<T, N>& arr) noexcept {
+inline Span<T> makeSpan(std::array<T, N>& arr) noexcept {
     return Span<T>(arr);
 }
 
 template <typename T, std::size_t N>
-constexpr Span<const T> makeSpan(const std::array<T, N>& arr) noexcept {
+inline Span<const T> makeSpan(const std::array<T, N>& arr) noexcept {
     return Span<const T>(arr);
 }
 

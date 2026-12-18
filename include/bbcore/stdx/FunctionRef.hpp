@@ -2,6 +2,7 @@
 
 #include <cassert>
 #include <cstddef>
+#include <memory>
 #include <type_traits>
 #include <utility>
 
@@ -56,7 +57,7 @@ protected:
         constexpr Storage() noexcept : obj(nullptr) {}
     };
 
-    using Trampoline = R (*)(Storage, Args...);
+    using Trampoline = R (*)(Storage, Args&&...);
 
     Storage m_storage;
     Trampoline m_trampoline;
@@ -64,19 +65,19 @@ protected:
     constexpr FunctionRefBase() noexcept : m_storage(), m_trampoline(nullptr) {}
 
     template <typename FnPtr>
-    static R invokeFnPtr(Storage storage, Args... args) {
+    static R invokeFnPtr(Storage storage, Args&&... args) {
         FnPtr target = reinterpret_cast<FnPtr>(storage.fn);
         return invokeReturn<R>(target, std::forward<Args>(args)...);
     }
 
     template <typename Callable>
-    static R invokeMutCallable(Storage storage, Args... args) {
+    static R invokeMutCallable(Storage storage, Args&&... args) {
         Callable* target = static_cast<Callable*>(storage.obj);
         return invokeReturn<R>(*target, std::forward<Args>(args)...);
     }
 
     template <typename Callable>
-    static R invokeConstCallable(Storage storage, Args... args) {
+    static R invokeConstCallable(Storage storage, Args&&... args) {
         const Callable* target = static_cast<const Callable*>(storage.constObj);
         return invokeReturn<R>(*target, std::forward<Args>(args)...);
     }
@@ -95,13 +96,13 @@ protected:
     template <typename Callable,
               typename std::enable_if<!std::is_const<Callable>::value, int>::type = 0>
     void assignCallable(Callable& callable) noexcept {
-        m_storage.obj = static_cast<void*>(&callable);
+        m_storage.obj = static_cast<void*>(std::addressof(callable));
         m_trampoline = &invokeMutCallable<Callable>;
     }
 
     template <typename Callable>
     void assignCallable(const Callable& callable) noexcept {
-        m_storage.constObj = static_cast<const void*>(&callable);
+        m_storage.constObj = static_cast<const void*>(std::addressof(callable));
         m_trampoline = &invokeConstCallable<Callable>;
     }
 
