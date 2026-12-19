@@ -15,7 +15,8 @@
 - `collections/`：通用容器——`Bytes`/`BytesMut`、`SmallVec`、`IndexMap`、`SlotMap`、`BitSet`。
 - `concurrency/`：并发原语——阻塞式并发队列 `ConcurrentQueue`、无锁单生产者单消费者
   环形队列 `SpscQueue`、无锁多生产者单消费者队列 `MpscQueue`、`AtomicSharedPtr`、
-  `Thread`/`ScopedThread`。
+  `Thread`/`ScopedThread`、数据绑定锁 `Mutex<T>`/`RwLock<T>`、协作取消 `StopSource`/`StopToken`/`StopCallback`、
+  同步原语 `Latch`/`Barrier`/`CountingSemaphore`。
 - `cli/`：**命令行解析**——`CommandParser` / `CommandOption<T>` / `CommandFlag`，
   同时提供 Python argparse 风格的 `addArgument` / `parseArgs` / `CommandArgs`；
   值转换走 `CommandValue<T>` 特化（整数、浮点、bool、string、vector，以及自定义类型）。
@@ -39,7 +40,7 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | `include/bbcore/stdx/` | Rust 风格基础类型 / std 扩展（Any、Optional、ViewPtr、StringView、Result、Unit、Cow、OnceCell、Cell、RefCell、BitFlags、NonZero、SharedStr、ScopedGuard） |
 | `include/bbcore/common/` | 通用工具（StringUtils：toLower/trim/IntegerParser；Env：getEnv；MacroExpand：BB_PASTE 最多 32 参数） |
 | `include/bbcore/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
-| `include/bbcore/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread） |
+| `include/bbcore/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread、Mutex/RwLock、StopToken、Latch/Barrier/CountingSemaphore） |
 | `include/bbcore/cli/` | 命令行解析（CommandParser、CommandOption&lt;T&gt;、CommandFlag、CommandValue&lt;T&gt;） |
 | `include/bbcore/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig、detail/IniConfig） |
 | `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `bb-core-tests`；config 走独立 target `bb-core-config-tests-custom/ini/json/yaml`） |
@@ -72,6 +73,9 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | 并发队列 / 无锁 SPSC 环形队列 | `include/bbcore/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
 | 无锁 MPSC 环形队列 | `include/bbcore/concurrency/MpscQueue.hpp` |
 | Thread / ScopedThread（RAII 线程） | `include/bbcore/concurrency/Thread.hpp` |
+| Mutex / RwLock（Rust 风格数据绑定锁） | `include/bbcore/concurrency/Mutex.hpp`、`include/bbcore/concurrency/RwLock.hpp` |
+| StopSource / StopToken / StopCallback | `include/bbcore/concurrency/StopToken.hpp` |
+| Latch / Barrier / CountingSemaphore | `include/bbcore/concurrency/Sync.hpp` |
 | 发布规则（包导出 / target 拆分） | 根 `CMakeLists.txt` 的 `bb_core_add_component` 与 install 部分 + `cmake/bb-coreConfig.cmake.in` |
 | 单测 | `tests/**/*Test.cpp`（按组件分组，任何 `*Test.cpp` 都会被自动编译进 `bb-core-tests`） |
 | 基准 | `benchmarks/**/Benchmark*.cpp` |
@@ -181,7 +185,7 @@ mismatch detected for 'RuntimeLibrary'`。根 `CMakeLists.txt` 给 `WIN32 + Clan
 
 CI 在 Ubuntu + clang 上跑两个 sanitizer job：ASan+UBSan 跑全部单测，TSan 只跑并发用例
 （`ConcurrentQueueTest`、`SpscQueueTest`、`MpscQueueTest`、
-`ThreadTest`、`ScopedThreadTest`、`AtomicSharedPtrTest`）。本地复现：
+`ThreadTest`、`ScopedThreadTest`、`AtomicSharedPtrTest`、`MutexTest`、`RwLockTest`、`StopTokenTest`、`SyncTest`）。本地复现：
 
 ```bash
 cmake -S . -B build-sanitize -G Ninja -DCMAKE_BUILD_TYPE=Debug \
@@ -227,7 +231,7 @@ ctest --test-dir build --output-on-failure
 - 当前 suite：`AnyTest`、`OptionalThrowingTest`、`ConcurrentQueueTest`、`SpscQueueTest`、
   `MpscQueueTest`、`ResultTest`、`UnitTest`、`ScopedGuardTest`、`CowTest`、
   `OnceCellTest`、`CellTest`、`RefCellTest`、`LazyTest`、`BytesTest`、`BytesMutTest`、`BitFlagsTest`、
-  `NonZeroTest`、`SmallVecTest`、`AtomicSharedPtrTest`、`ThreadTest`、`ScopedThreadTest`、`SharedStrTest`、
+  `NonZeroTest`、`SmallVecTest`、`AtomicSharedPtrTest`、`ThreadTest`、`ScopedThreadTest`、`MutexTest`、`RwLockTest`、`StopTokenTest`、`SyncTest`、`SharedStrTest`、
   `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、
   `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`ConfigParserTest`、
   `ConfigValueTest`、`ConfigSerdeTest`、`IniConfigTest`。
