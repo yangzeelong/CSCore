@@ -56,7 +56,11 @@ struct NonDefault {
 
 struct ThrowingType {
     ThrowingType() = default;
-    ThrowingType(int) { throw std::runtime_error("boom"); }
+    ThrowingType(int x) {
+        if (x != 0) {
+            throw std::runtime_error("boom");
+        }
+    }
     ThrowingType(const ThrowingType&) { throw std::runtime_error("copy boom"); }
     ThrowingType(ThrowingType&&) = default;
     ThrowingType& operator=(const ThrowingType&) = default;
