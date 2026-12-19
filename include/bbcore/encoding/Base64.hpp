@@ -110,7 +110,7 @@ inline Result<std::vector<std::uint8_t>, std::string> base64DecodeImpl(StringVie
             --len;
             ++padCount;
         }
-        if (padCount > 2) {
+        if (padCount > 2 || (padCount > 0 && (len == 0 || (len + padCount) % 4 != 0))) {
             return Result<std::vector<std::uint8_t>, std::string>::Err(
                 "base64DecodeUrl: invalid padding");
         }

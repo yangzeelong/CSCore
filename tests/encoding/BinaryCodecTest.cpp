@@ -113,4 +113,15 @@ TEST(BinaryCodecTest, TruncatedAndOverflowVarintErrors) {
     ByteReader r2(overflow, sizeof(overflow));
     EXPECT_TRUE(r2.readVarintU64().isErr());
     EXPECT_EQ(r2.position(), 0u);
+
+    // Zero-length reads on empty/null buffer must not pass nullptr to memcpy/string.
+    ByteReader emptyReader(Bytes{});
+    auto emptyVec = emptyReader.readBytes(0);
+    ASSERT_TRUE(emptyVec.isOk());
+    EXPECT_TRUE(emptyVec.unwrap().empty());
+    auto emptyStr = emptyReader.readString(0);
+    ASSERT_TRUE(emptyStr.isOk());
+    EXPECT_TRUE(emptyStr.unwrap().empty());
+    EXPECT_TRUE(emptyReader.readBytes(1).isErr());
+    EXPECT_TRUE(emptyReader.readString(1).isErr());
 }

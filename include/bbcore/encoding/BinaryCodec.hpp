@@ -212,6 +212,10 @@ public:
             return Result<std::vector<std::uint8_t>, std::string>::Err(
                 "ByteReader: unexpected EOF reading bytes");
         }
+        if (count == 0) {
+            return Result<std::vector<std::uint8_t>, std::string>::Ok(
+                std::vector<std::uint8_t>());
+        }
         std::vector<std::uint8_t> out(m_data + m_pos, m_data + m_pos + count);
         m_pos += count;
         return Result<std::vector<std::uint8_t>, std::string>::Ok(std::move(out));
@@ -221,6 +225,9 @@ public:
         if (count > remaining()) {
             return Result<std::string, std::string>::Err(
                 "ByteReader: unexpected EOF reading string");
+        }
+        if (count == 0) {
+            return Result<std::string, std::string>::Ok(std::string());
         }
         std::string out(reinterpret_cast<const char*>(m_data + m_pos), count);
         m_pos += count;
@@ -352,7 +359,7 @@ public:
 
     void writeVarintI64(std::int64_t value) {
         const std::uint64_t u = static_cast<std::uint64_t>(value);
-        const std::uint64_t zigzag = (u << 1) ^ static_cast<std::uint64_t>(value >> 63);
+        const std::uint64_t zigzag = (u << 1) ^ (0ULL - (u >> 63));
         writeVarintU64(zigzag);
     }
 

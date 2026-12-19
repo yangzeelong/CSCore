@@ -51,6 +51,11 @@ TEST(Base64HexTest, Base64UrlSafeRoundTrip) {
 
     EXPECT_TRUE(base64DecodeUrl("a").isErr());
     EXPECT_TRUE(base64DecodeUrl("ab+c").isErr());
+    EXPECT_TRUE(base64DecodeUrl("=").isErr());
+    EXPECT_TRUE(base64DecodeUrl("==").isErr());
+    EXPECT_TRUE(base64DecodeUrl("AAAA=").isErr());
+    EXPECT_TRUE(base64DecodeUrl("Zg=").isErr());
+    EXPECT_TRUE(base64DecodeUrl("Zm8==").isErr());
 }
 
 TEST(Base64HexTest, HexEncodeAndDecode) {
