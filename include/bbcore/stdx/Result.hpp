@@ -251,11 +251,18 @@ private:
     }
 
     void destroy() noexcept {
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 12
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wfree-nonheap-object"
+#endif
         if (m_ok) {
             m_storage.value.~T();
         } else {
             m_storage.error.~E();
         }
+#if defined(__GNUC__) && !defined(__clang__) && __GNUC__ >= 12
+#pragma GCC diagnostic pop
+#endif
     }
 
     Storage m_storage;
