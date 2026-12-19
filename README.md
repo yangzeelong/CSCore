@@ -107,6 +107,17 @@ The include tree mirrors the API groups — `stdx/`, `collections/`,
 *   **Supported syntax** — `--name value`, `--name=value`, `-n value`, `-nvalue`,
     `-n=value`, combined short flags (`-vq`), `--` and an automatic `--help`.
 
+### `encoding/` — binary codecs and non-cryptographic hashing
+
+*   **Binary reader / writer** — `bbcore::encoding::ByteReader` and `ByteWriter`
+    provide explicit big/little-endian integer and IEEE-754 float I/O, LEB128
+    unsigned varint and ZigZag signed varint codecs, and raw byte/string reads
+    backed by `Bytes` / `BytesMut` with bounds-checked `Result` returns.
+*   **Base64 & Hex** — `base64Encode` / `base64Decode` (standard and URL-safe)
+    and `hexEncode` / `hexEncodeUpper` / `hexDecode` with strict validation.
+*   **Hashing & checksums** — `fnv1a32`, `fnv1a64`, incremental IEEE 802.3
+    `crc32` / `crc32Update`, and `hashCombine` for composite unordered keys.
+
 ### `config/` — configuration parsing
 
 *   **jsoncpp / yaml-cpp implementations** — `ConfigParserFactory::create(ConfigType::Json)`
@@ -176,6 +187,7 @@ the narrowest group you need, or on the umbrella target:
 | `BB::Core::collections` | `collections/*.hpp` | `BB::Core::stdx` |
 | `BB::Core::concurrency` | `concurrency/*.hpp` | `BB::Core::stdx` |
 | `BB::Core::cli` | `cli/*.hpp` | `BB::Core::stdx` |
+| `BB::Core::encoding` | `encoding/*.hpp` | `BB::Core::stdx`, `BB::Core::collections` |
 | `BB::Core::config` | `config/*.hpp` | `BB::Core::stdx`, `BB::Core::common` + jsoncpp / yaml-cpp (INI needs neither) |
 | `BB::Core` | all of the above except `config` (umbrella) | the group targets |
 
@@ -215,6 +227,7 @@ needs neither. The INI implementation needs no extra library.
 | `include/bbcore/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
 | `include/bbcore/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
 | `include/bbcore/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
+| `include/bbcore/encoding/` | Binary codecs and hashing: `BinaryCodec.hpp` (`ByteReader`, `ByteWriter`), `Base64.hpp`, `Hex.hpp`, `Hash.hpp` (`fnv1a32`/`fnv1a64`, `crc32`, `hashCombine`) |
 | `include/bbcore/config/` | Configuration parsing: `ConfigParserFactory.hpp` (public entry), `IConfig.hpp` (config interface), `ConfigRegistry.hpp` (registry + macro), `ConfigSerde.hpp` (struct registration), `ConfigTypes.hpp`, `ConfigValue.hpp`, `detail/ConfigParser.hpp` (internal facade), `detail/KeyPath.hpp`, `detail/JsonConfig.hpp`, `detail/YamlConfig.hpp`, `detail/IniConfig.hpp` |
 | `include/bbcore/CompilerFeatures.hpp` | `BB_NODISCARD` feature shim shared by the headers |
 | `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`, `config/`) + `gtest_main.cpp` runner |
@@ -236,7 +249,8 @@ Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
 `BytesMutTest`, `BitFlagsTest`, `NonZeroTest`, `SmallVecTest`,
 `AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `SharedStrTest`,
 `IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`,
-`CommandParserTest`, `CommandValueTest`, `CommandArgsTest`, `ConfigParserTest`,
+`CommandParserTest`, `CommandValueTest`, `CommandArgsTest`, `BinaryCodecTest`,
+`Base64HexTest`, `HashTest`, `ConfigParserTest`,
 `ConfigValueTest`, `ConfigSerdeTest`, `IniConfigTest`.
 Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into
