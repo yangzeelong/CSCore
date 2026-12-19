@@ -205,14 +205,14 @@ struct CanConvertAssign
 template <typename U, typename... Ts>
 struct CanConvertAssign<U, kVariantNpos, Ts...> : std::false_type {};
 
-template <std::size_t I, typename... Ts>
-struct VariantOps {
+template <std::size_t I, bool Done, typename... Ts>
+struct VariantOpsImpl {
     static void destroy(std::size_t index, void* storage) noexcept {
         if (index == I) {
             using T = typename TypeAt<I, Ts...>::type;
             static_cast<T*>(storage)->~T();
         } else {
-            VariantOps<I + 1, Ts...>::destroy(index, storage);
+            VariantOpsImpl<I + 1, (I + 1 >= sizeof...(Ts)), Ts...>::destroy(index, storage);
         }
     }
 
@@ -221,7 +221,7 @@ struct VariantOps {
             using T = typename TypeAt<I, Ts...>::type;
             ::new (dst) T(*static_cast<const T*>(src));
         } else {
-            VariantOps<I + 1, Ts...>::copyConstruct(index, dst, src);
+            VariantOpsImpl<I + 1, (I + 1 >= sizeof...(Ts)), Ts...>::copyConstruct(index, dst, src);
         }
     }
 
@@ -230,7 +230,8 @@ struct VariantOps {
             using T = typename TypeAt<I, Ts...>::type;
             *static_cast<T*>(dst) = *static_cast<const T*>(src);
         } else {
-            VariantOps<I + 1, Ts...>::copyAssignSame(index, dst, src);
+            VariantOpsImpl<I + 1, (I + 1 >= sizeof...(Ts)), Ts...>::copyAssignSame(
+                index, dst, src);
         }
     }
 
@@ -240,7 +241,7 @@ struct VariantOps {
             using T = typename TypeAt<I, Ts...>::type;
             ::new (dst) T(std::move(*static_cast<T*>(src)));
         } else {
-            VariantOps<I + 1, Ts...>::moveConstruct(index, dst, src);
+            VariantOpsImpl<I + 1, (I + 1 >= sizeof...(Ts)), Ts...>::moveConstruct(index, dst, src);
         }
     }
 
@@ -250,7 +251,8 @@ struct VariantOps {
             using T = typename TypeAt<I, Ts...>::type;
             *static_cast<T*>(dst) = std::move(*static_cast<T*>(src));
         } else {
-            VariantOps<I + 1, Ts...>::moveAssignSame(index, dst, src);
+            VariantOpsImpl<I + 1, (I + 1 >= sizeof...(Ts)), Ts...>::moveAssignSame(
+                index, dst, src);
         }
     }
 
@@ -260,7 +262,7 @@ struct VariantOps {
             using T = typename TypeAt<I, Ts...>::type;
             swap(*static_cast<T*>(a), *static_cast<T*>(b));
         } else {
-            VariantOps<I + 1, Ts...>::swapSame(index, a, b);
+            VariantOpsImpl<I + 1, (I + 1 >= sizeof...(Ts)), Ts...>::swapSame(index, a, b);
         }
     }
 
@@ -269,7 +271,7 @@ struct VariantOps {
             using T = typename TypeAt<I, Ts...>::type;
             return *static_cast<const T*>(a) == *static_cast<const T*>(b);
         }
-        return VariantOps<I + 1, Ts...>::equalsSame(index, a, b);
+        return VariantOpsImpl<I + 1, (I + 1 >= sizeof...(Ts)), Ts...>::equalsSame(index, a, b);
     }
 
     static bool lessSame(std::size_t index, const void* a, const void* b) {
@@ -277,12 +279,12 @@ struct VariantOps {
             using T = typename TypeAt<I, Ts...>::type;
             return *static_cast<const T*>(a) < *static_cast<const T*>(b);
         }
-        return VariantOps<I + 1, Ts...>::lessSame(index, a, b);
+        return VariantOpsImpl<I + 1, (I + 1 >= sizeof...(Ts)), Ts...>::lessSame(index, a, b);
     }
 };
 
-template <typename... Ts>
-struct VariantOps<sizeof...(Ts), Ts...> {
+template <std::size_t I, typename... Ts>
+struct VariantOpsImpl<I, true, Ts...> {
     static void destroy(std::size_t, void*) noexcept {}
     static void copyConstruct(std::size_t, void*, const void*) {}
     static void copyAssignSame(std::size_t, void*, const void*) {}
@@ -292,6 +294,9 @@ struct VariantOps<sizeof...(Ts), Ts...> {
     static bool equalsSame(std::size_t, const void*, const void*) { return true; }
     static bool lessSame(std::size_t, const void*, const void*) { return false; }
 };
+
+template <std::size_t I, typename... Ts>
+using VariantOps = VariantOpsImpl<I, (I >= sizeof...(Ts)), Ts...>;
 
 template <typename Target, typename U>
 inline typename std::enable_if<
