@@ -57,6 +57,17 @@ The include tree mirrors the API groups — `stdx/`, `collections/`,
     slice, with content comparison and `SharedStrHash` for unordered containers.
 *   **Scope guard** — `ScopedGuard` / `OnScopeExit` runs a callable on scope exit
     unless dismissed, for rollback and cleanup paths that must not be forgotten.
+*   **Contiguous slice view** — `bbcore::Span<T>` is a C++14 dynamic-extent stand-in
+    for `std::span<T>`: non-owning view over arrays, `std::array`, `std::vector`,
+    `SmallVec` or pointer+length, with `first` / `last` / `subspan`, `asBytes` /
+    `asWritableBytes`, and `makeSpan`.
+*   **Non-owning callable view** — `bbcore::FunctionRef<R(Args...)>` (and `const`
+    variant) is a zero-allocation, two-pointer view over any callable matching a
+    signature, suitable for synchronous callbacks without `std::function` overhead.
+*   **Type-safe tagged union** — `bbcore::Variant<Ts...>` is a C++14 stand-in for
+    `std::variant<Ts...>`: unique alternative types, `Monostate`, `InPlaceTypeT` /
+    `InPlaceIndexT`, `holdsAlternative` / `get` / `getIf`, `visit`, and
+    `makeOverloaded` for multi-lambda visitation.
 
 ### `collections/` — general-purpose containers
 
@@ -232,7 +243,7 @@ needs neither. The INI implementation needs no extra library.
 
 | Path | Contents |
 | --- | --- |
-| `include/bbcore/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp` |
+| `include/bbcore/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp`, `Span.hpp`, `FunctionRef.hpp`, `Variant.hpp` |
 | `include/bbcore/common/` | Shared helpers: `StringUtils.hpp` (`toLower`, `trim`, `IntegerParser<T>`), `Env.hpp` (`getEnv`), `MacroExpand.hpp` (`BB_PASTE` up to 32 args) |
 | `include/bbcore/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
 | `include/bbcore/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp`, `Mutex.hpp`, `RwLock.hpp`, `StopToken.hpp`, `Sync.hpp` |
@@ -259,9 +270,9 @@ Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
 `BytesMutTest`, `BitFlagsTest`, `NonZeroTest`, `SmallVecTest`,
 `AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `MutexTest`,
 `RwLockTest`, `StopTokenTest`, `SyncTest`, `SharedStrTest`,
-`IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`,
-`CommandParserTest`, `CommandValueTest`, `CommandArgsTest`, `BinaryCodecTest`,
-`Base64HexTest`, `HashTest`, `ConfigParserTest`,
+`IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`, `SpanTest`,
+`FunctionRefTest`, `VariantTest`, `CommandParserTest`, `CommandValueTest`,
+`CommandArgsTest`, `BinaryCodecTest`, `Base64HexTest`, `HashTest`, `ConfigParserTest`,
 `ConfigValueTest`, `ConfigSerdeTest`, `IniConfigTest`.
 Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into

@@ -11,6 +11,7 @@
 类别放在子目录，组件覆盖五组：
 
 - `stdx/`：Rust 风格的基础类型与 std 扩展——`Any`、`Optional`、`ViewPtr`、`StringView`、
+  `Span`、`FunctionRef`、`Variant`、
   `Result`、`Unit`、`Cow`、`OnceCell`/`Lazy`、`Cell`/`RefCell`、`BitFlags`、`NonZero`、`SharedStr`、`ScopedGuard`。
 - `collections/`：通用容器——`Bytes`/`BytesMut`、`SmallVec`、`IndexMap`、`SlotMap`、`BitSet`。
 - `concurrency/`：并发原语——阻塞式并发队列 `ConcurrentQueue`、无锁单生产者单消费者
@@ -39,7 +40,7 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 
 | 路径 | 作用 |
 | --- | --- |
-| `include/bbcore/stdx/` | Rust 风格基础类型 / std 扩展（Any、Optional、ViewPtr、StringView、Result、Unit、Cow、OnceCell、Cell、RefCell、BitFlags、NonZero、SharedStr、ScopedGuard） |
+| `include/bbcore/stdx/` | Rust 风格基础类型 / std 扩展（Any、Optional、ViewPtr、StringView、Span、FunctionRef、Variant、Result、Unit、Cow、OnceCell、Cell、RefCell、BitFlags、NonZero、SharedStr、ScopedGuard） |
 | `include/bbcore/common/` | 通用工具（StringUtils：toLower/trim/IntegerParser；Env：getEnv；MacroExpand：BB_PASTE 最多 32 参数） |
 | `include/bbcore/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
 | `include/bbcore/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread、Mutex/RwLock、StopToken、Latch/Barrier/CountingSemaphore） |
@@ -57,6 +58,7 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | 想改的东西 | 文件 |
 | --- | --- |
 | Any / Optional / ViewPtr / StringView | `include/bbcore/stdx/Any.hpp`、`include/bbcore/stdx/Optional.hpp`、`include/bbcore/stdx/ViewPtr.hpp`、`include/bbcore/stdx/StringView.hpp` |
+| Span / FunctionRef / Variant | `include/bbcore/stdx/Span.hpp`、`include/bbcore/stdx/FunctionRef.hpp`、`include/bbcore/stdx/Variant.hpp` |
 | Result / Unit / Config（Rust 风格） | `include/bbcore/stdx/Result.hpp`、`include/bbcore/stdx/Unit.hpp`、`include/bbcore/CompilerFeatures.hpp` |
 | ScopedGuard / OnScopeExit | `include/bbcore/stdx/ScopedGuard.hpp` |
 | Cow（Borrowed/Owned） | `include/bbcore/stdx/Cow.hpp` |
@@ -237,7 +239,7 @@ ctest --test-dir build --output-on-failure
   `MpscQueueTest`、`ResultTest`、`UnitTest`、`ScopedGuardTest`、`CowTest`、
   `OnceCellTest`、`CellTest`、`RefCellTest`、`LazyTest`、`BytesTest`、`BytesMutTest`、`BitFlagsTest`、
   `NonZeroTest`、`SmallVecTest`、`AtomicSharedPtrTest`、`ThreadTest`、`ScopedThreadTest`、`MutexTest`、`RwLockTest`、`StopTokenTest`、`SyncTest`、`SharedStrTest`、
-  `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、
+  `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、`SpanTest`、`FunctionRefTest`、`VariantTest`、
   `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`BinaryCodecTest`、`Base64HexTest`、`HashTest`、`ConfigParserTest`、
   `ConfigValueTest`、`ConfigSerdeTest`、`IniConfigTest`。
 - 改头（解析、队列、唤醒）**必须**跑测试；不要为了变绿去改测试语义，
