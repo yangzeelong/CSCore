@@ -45,8 +45,8 @@ TEST(MutexTest, BasicLockTryLockAndWithLock) {
 
 TEST(MutexTest, MultiThreadContention) {
     Mutex<int> counter(0);
-    constexpr int kThreads = 4;
-    constexpr int kIters = 5000;
+    static constexpr int kThreads = 4;
+    static constexpr int kIters = 5000;
 
     std::vector<std::thread> workers;
     for (int t = 0; t < kThreads; ++t) {
