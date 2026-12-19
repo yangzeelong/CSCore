@@ -91,6 +91,16 @@ The include tree mirrors the API groups — `stdx/`, `collections/`,
     `std::thread` that joins in its destructor instead of terminating the process;
     `ScopedThread` is the non-movable, non-detachable variant for structured
     concurrency, so a worker can never outlive its scope.
+*   **Data-owning locks** — `Mutex<T>` and writer-preferring `RwLock<T>` pair a
+    lock with the protected value (Rust style) so callers can only access `T`
+    through RAII guards (`MutexGuard` / `ReadGuard` / `WriteGuard`), with
+    `tryLock` / `tryRead` / `tryWrite` and `withLock` / `withRead` / `withWrite`.
+*   **Cooperative cancellation** — `StopSource`, `StopToken`, and `StopCallback`
+    backport C++20 cooperative cancellation with lock-free `stopRequested()`
+    checks and thread-safe RAII callback registration/deregistration.
+*   **Synchronization primitives** — `Latch`, reusable `Barrier<CompletionFn>`,
+    and `CountingSemaphore` (with `tryAcquireFor` / `tryAcquireUntil`) backport
+    C++20 synchronization primitives on pure C++14 standard library facilities.
 
 ### `cli/` — command-line parsing
 
@@ -213,7 +223,7 @@ needs neither. The INI implementation needs no extra library.
 | `include/bbcore/stdx/` | Rust-inspired std extensions: `Any.hpp`, `Optional.hpp`, `Result.hpp`, `Unit.hpp`, `Cow.hpp`, `Cell.hpp`, `OnceCell.hpp`, `BitFlags.hpp`, `NonZero.hpp`, `ScopedGuard.hpp`, `SharedStr.hpp`, `StringView.hpp`, `ViewPtr.hpp` |
 | `include/bbcore/common/` | Shared helpers: `StringUtils.hpp` (`toLower`, `trim`, `IntegerParser<T>`), `Env.hpp` (`getEnv`), `MacroExpand.hpp` (`BB_PASTE` up to 32 args) |
 | `include/bbcore/collections/` | General-purpose containers: `Bytes.hpp`, `SmallVec.hpp`, `IndexMap.hpp`, `SlotMap.hpp`, `BitSet.hpp` |
-| `include/bbcore/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp` |
+| `include/bbcore/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp`, `Mutex.hpp`, `RwLock.hpp`, `StopToken.hpp`, `Sync.hpp` |
 | `include/bbcore/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
 | `include/bbcore/config/` | Configuration parsing: `ConfigParserFactory.hpp` (public entry), `IConfig.hpp` (config interface), `ConfigRegistry.hpp` (registry + macro), `ConfigSerde.hpp` (struct registration), `ConfigTypes.hpp`, `ConfigValue.hpp`, `detail/ConfigParser.hpp` (internal facade), `detail/KeyPath.hpp`, `detail/JsonConfig.hpp`, `detail/YamlConfig.hpp`, `detail/IniConfig.hpp` |
 | `include/bbcore/CompilerFeatures.hpp` | `BB_NODISCARD` feature shim shared by the headers |
@@ -234,7 +244,8 @@ Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
 `SpscQueueTest`, `MpscQueueTest`, `ResultTest`, `UnitTest`, `ScopedGuardTest`,
 `CowTest`, `OnceCellTest`, `CellTest`, `RefCellTest`, `LazyTest`, `BytesTest`,
 `BytesMutTest`, `BitFlagsTest`, `NonZeroTest`, `SmallVecTest`,
-`AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `SharedStrTest`,
+`AtomicSharedPtrTest`, `ThreadTest`, `ScopedThreadTest`, `MutexTest`,
+`RwLockTest`, `StopTokenTest`, `SyncTest`, `SharedStrTest`,
 `IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`,
 `CommandParserTest`, `CommandValueTest`, `CommandArgsTest`, `ConfigParserTest`,
 `ConfigValueTest`, `ConfigSerdeTest`, `IniConfigTest`.
