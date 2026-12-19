@@ -6,7 +6,8 @@
 
 **BBCore** (repo `bb-core`, friends call it **BB**) is a header-only C++14 foundation library
 providing lightweight containers, utilities, type abstractions, concurrency
-primitives, a command-line parser (`cli/`) and a config parser (`config/`).
+primitives, a command-line parser (`cli/`), a cross-platform path/filesystem layer
+(`fs/`) and a config parser (`config/`).
 Other C++14 projects consume it as a package.
 Everything lives in the `bbcore::` namespace and installs with
 `find_package(bb-core CONFIG)`.
@@ -21,8 +22,8 @@ never enter the installed package.
 ## Features
 
 The include tree mirrors the API groups — `stdx/`, `collections/`,
-`concurrency/`, `cli/`, `config/` — while the namespace stays flat
-(`bbcore::`) and every header is included individually.
+`concurrency/`, `cli/`, `encoding/`, `fs/`, `config/` — while the namespace stays
+flat (`bbcore::`) and every header is included individually.
 
 ### `stdx/` — Rust-inspired std extensions
 
@@ -139,6 +140,25 @@ The include tree mirrors the API groups — `stdx/`, `collections/`,
 *   **Hashing & checksums** — `fnv1a32`, `fnv1a64`, incremental IEEE 802.3
     `crc32` / `crc32Update`, and `hashCombine` for composite unordered keys.
 
+### `fs/` — cross-platform paths and file operations
+
+*   **Path value type** — `bbcore::fs::Path` is a pure-string, pathlib-flavoured
+    path: it understands both `/` and `\` separators, Windows drive prefixes and
+    UNC roots on every host; supports `operator/` / `join`, `parent` / `parents`,
+    `name` / `stem` / `suffix` / `suffixes`, `withName` / `withSuffix`,
+    `isAbsolute` / `isRelative`, `asPosix()` / `string()` (native separator) and
+    `lexicallyNormal()`.
+*   **Result-based filesystem helpers** — `exists`, `isFile`, `isDirectory`,
+    `fileSize`, `createDirectory`, `createDirectories`, `remove`, `removeAll`,
+    `rename`, `copyFile`, `currentPath`, `tempDirectoryPath`, `listDirectory`,
+    `readText`, `writeText`, `readBytes` (into `Bytes`) and `writeBytes`. Every
+    operation returns `Result<T, std::string>` (or `Result<Unit, std::string>`)
+    with no exception/`error_code` overload pairs.
+*   **UTF-8 on Windows, clean headers everywhere** — public paths are UTF-8
+    `std::string` / `StringView`; the Windows implementation converts to UTF-16
+    and calls wide CRT/Win32 APIs, without pulling `<windows.h>` or its macros
+    into consumers.
+
 ### `config/` — configuration parsing
 
 *   **jsoncpp / yaml-cpp implementations** — `ConfigParserFactory::create(ConfigType::Json)`
@@ -209,6 +229,7 @@ the narrowest group you need, or on the umbrella target:
 | `BB::Core::concurrency` | `concurrency/*.hpp` | `BB::Core::stdx` |
 | `BB::Core::cli` | `cli/*.hpp` | `BB::Core::stdx` |
 | `BB::Core::encoding` | `encoding/*.hpp` | `BB::Core::stdx`, `BB::Core::collections` |
+| `BB::Core::fs` | `fs/*.hpp` | `BB::Core::stdx`, `BB::Core::collections` |
 | `BB::Core::config` | `config/*.hpp` | `BB::Core::stdx`, `BB::Core::common` + jsoncpp / yaml-cpp (INI needs neither) |
 | `BB::Core` | all of the above except `config` (umbrella) | the group targets |
 
@@ -249,9 +270,10 @@ needs neither. The INI implementation needs no extra library.
 | `include/bbcore/concurrency/` | Queues, threads and shared ownership: `ConcurrentQueue.hpp`, `SpscQueue.hpp`, `MpscQueue.hpp`, `AtomicSharedPtr.hpp`, `Thread.hpp`, `Mutex.hpp`, `RwLock.hpp`, `StopToken.hpp`, `Sync.hpp` |
 | `include/bbcore/cli/` | Command-line parsing: `CommandParser.hpp` (`CommandParser`, `CommandOption<T>`, `CommandFlag`, `CommandValue<T>`, `CommandArgs`) |
 | `include/bbcore/encoding/` | Binary codecs and hashing: `BinaryCodec.hpp` (`ByteReader`, `ByteWriter`), `Base64.hpp`, `Hex.hpp`, `Hash.hpp` (`fnv1a32`/`fnv1a64`, `crc32`, `hashCombine`) |
+| `include/bbcore/fs/` | Cross-platform paths and file operations: `Path.hpp` (`Path`), `FileSystem.hpp` (filesystem helpers and `Path` convenience methods) |
 | `include/bbcore/config/` | Configuration parsing: `ConfigParserFactory.hpp` (public entry), `IConfig.hpp` (config interface), `ConfigRegistry.hpp` (registry + macro), `ConfigSerde.hpp` (struct registration), `ConfigTypes.hpp`, `ConfigValue.hpp`, `detail/ConfigParser.hpp` (internal facade), `detail/KeyPath.hpp`, `detail/JsonConfig.hpp`, `detail/YamlConfig.hpp`, `detail/IniConfig.hpp` |
 | `include/bbcore/CompilerFeatures.hpp` | `BB_NODISCARD` feature shim shared by the headers |
-| `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`, `config/`) + `gtest_main.cpp` runner |
+| `tests/` | GoogleTest sources grouped by component (`stdx/`, `collections/`, `concurrency/`, `cli/`, `encoding/`, `fs/`, `config/`) + `gtest_main.cpp` runner |
 | `benchmarks/` | `benchmark_main.cpp` + Google Benchmark suites grouped by component (`stdx/`, `collections/`, `concurrency/`) |
 | `examples/consumer/` | Standalone downstream project: `find_package(bb-core CONFIG)` + install prefix |
 | `cmake/` | `include.cmake`, `Utils.cmake`, `Summary.cmake`, `3rdparty/*.cmake`, `bb-coreConfig.cmake.in` |
@@ -272,8 +294,9 @@ Current suites: `AnyTest`, `OptionalThrowingTest`, `ConcurrentQueueTest`,
 `RwLockTest`, `StopTokenTest`, `SyncTest`, `SharedStrTest`,
 `IndexMapTest`, `SlotMapTest`, `BitSetTest`, `StringViewTest`, `SpanTest`,
 `FunctionRefTest`, `VariantTest`, `CommandParserTest`, `CommandValueTest`,
-`CommandArgsTest`, `BinaryCodecTest`, `Base64HexTest`, `HashTest`, `ConfigParserTest`,
-`ConfigValueTest`, `ConfigSerdeTest`, `IniConfigTest`.
+`CommandArgsTest`, `BinaryCodecTest`, `Base64HexTest`, `HashTest`, `PathTest`,
+`FileSystemTest`, `ConfigParserTest`, `ConfigValueTest`, `ConfigSerdeTest`,
+`IniConfigTest`.
 Test sources
 are found by suffix: any `*Test.cpp` under `tests/` is compiled into
 `bb-core-tests`, so a new test file is picked up automatically.

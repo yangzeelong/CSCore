@@ -15,6 +15,7 @@ target_link_libraries(bb-core-tests PRIVATE
     bb-core-concurrency
     bb-core-cli
     bb-core-encoding
+    bb-core-fs
     GTest::gtest)
 
 add_test(NAME bb-core-tests COMMAND bb-core-tests)

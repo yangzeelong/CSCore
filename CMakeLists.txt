@@ -65,6 +65,7 @@ bb_core_add_component(collections)
 bb_core_add_component(concurrency)
 bb_core_add_component(cli)
 bb_core_add_component(encoding)
+bb_core_add_component(fs)
 bb_core_add_component(config)
 
 # Actual header dependencies: common is the dependency-free utility layer,
@@ -75,6 +76,7 @@ target_link_libraries(bb-core-collections INTERFACE bb-core-stdx)
 target_link_libraries(bb-core-concurrency INTERFACE bb-core-stdx)
 target_link_libraries(bb-core-cli INTERFACE bb-core-stdx)
 target_link_libraries(bb-core-encoding INTERFACE bb-core-stdx bb-core-collections)
+target_link_libraries(bb-core-fs INTERFACE bb-core-stdx bb-core-collections)
 target_link_libraries(bb-core-config INTERFACE bb-core-stdx bb-core-common)
 
 # Umbrella target: keeps BB::Core working for existing consumers.
@@ -88,6 +90,7 @@ target_link_libraries(bb-core INTERFACE
     bb-core-concurrency
     bb-core-cli
     bb-core-encoding
+    bb-core-fs
 )
 
 if(WITH_TESTING)
@@ -117,6 +120,7 @@ install(TARGETS
     bb-core-concurrency
     bb-core-cli
     bb-core-encoding
+    bb-core-fs
     EXPORT bb-coreTargets)
 
 # The config target is only meaningful when the component is enabled.

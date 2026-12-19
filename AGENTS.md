@@ -8,7 +8,7 @@
 
 **BBCore（仓库 `bb-core`，朋友们简称 BB）**：C++14 的**通用容器库 + std 扩展**，纯 header-only
 对外分发，供其他 C++14 项目按需引用（`find_package(bb-core CONFIG)`）。头文件按
-类别放在子目录，组件覆盖五组：
+类别放在子目录，组件覆盖七组：
 
 - `stdx/`：Rust 风格的基础类型与 std 扩展——`Any`、`Optional`、`ViewPtr`、`StringView`、
   `Span`、`FunctionRef`、`Variant`、
@@ -23,6 +23,11 @@
   值转换走 `CommandValue<T>` 特化（整数、浮点、bool、string、vector，以及自定义类型）。
 - `encoding/`：**二进制编解码与哈希**——`ByteReader`/`ByteWriter`（显式大小端、LEB128/ZigZag Varint，
   对接 `Bytes`/`BytesMut`）、`Base64`（标准/URL-safe）、`Hex`、`fnv1a32`/`fnv1a64`、`crc32`、`hashCombine`。
+- `fs/`：**跨平台路径与文件系统**——`Path`（纯字符串、pathlib 风格：`/` 与 `\`、盘符、UNC、
+  `join`/`parent`/`parents`/`stem`/`suffix`/`suffixes`/`withName`/`withSuffix`/`lexicallyNormal`、
+  `asPosix`/`string`）与 `FileSystem`（统一返回 `Result<T, std::string>` / `Result<Unit, std::string>`
+  的文件/目录读写、创建、删除、复制、重命名、列目录、当前/临时目录；Windows 内部 UTF-8↔UTF-16
+  调宽字符 API，不引入 `<windows.h>`，不泄漏 Win32 宏）。
 - `config/`：**配置解析**——`ConfigParserFactory::create(ConfigType::Json/Yaml/Ini)`，jsoncpp /
   yaml-cpp 双实现可同时编入，INI 实现零依赖、始终内置；实现走 `IConfig` 接口 + `BB_CONFIG_REGISTER`
   注册宏，下游可注册自定义实现（`ConfigParserFactory::create("toml")`）；`ConfigValue<T>` 特化，
@@ -46,8 +51,9 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | `include/bbcore/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread、Mutex/RwLock、StopToken、Latch/Barrier/CountingSemaphore） |
 | `include/bbcore/cli/` | 命令行解析（CommandParser、CommandOption&lt;T&gt;、CommandFlag、CommandValue&lt;T&gt;） |
 | `include/bbcore/encoding/` | 二进制编解码与哈希（BinaryCodec、Base64、Hex、Hash） |
+| `include/bbcore/fs/` | 跨平台路径与文件系统（Path、FileSystem） |
 | `include/bbcore/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig、detail/IniConfig） |
-| `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `bb-core-tests`；config 走独立 target `bb-core-config-tests-custom/ini/json/yaml`） |
+| `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli/encoding/fs 自动编译进 `bb-core-tests`；config 走独立 target `bb-core-config-tests-custom/ini/json/yaml`） |
 | `benchmarks/` | Google Benchmark（同样按组件分组）+ `benchmark_main.cpp` |
 | `examples/consumer/` | 独立下游工程：`find_package(bb-core CONFIG)`，只对着 `cmake --install` 的前缀构建，不进入本树 |
 | `cmake/` | `include.cmake`、`Utils.cmake`、`Summary.cmake`、`3rdparty/*.cmake`、`bb-coreConfig.cmake.in` |
@@ -75,6 +81,7 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | BitSet（动态位集） | `include/bbcore/collections/BitSet.hpp` |
 | 命令行解析 | `include/bbcore/cli/CommandParser.hpp` |
 | 二进制编解码与哈希 | `include/bbcore/encoding/BinaryCodec.hpp`、`Base64.hpp`、`Hex.hpp`、`Hash.hpp` |
+| 跨平台路径与文件系统 | `include/bbcore/fs/Path.hpp`、`include/bbcore/fs/FileSystem.hpp` |
 | 配置解析 | `include/bbcore/config/ConfigParserFactory.hpp`（对外入口）+ `IConfig.hpp`（配置接口）+ `ConfigRegistry.hpp`（注册表/宏）+ `ConfigSerde.hpp`（结构体注册宏）+ `ConfigTypes.hpp` / `ConfigValue.hpp` + `detail/ConfigParser.hpp`（内部 facade）/ `detail/KeyPath.hpp` / `detail/JsonConfig.hpp` / `detail/YamlConfig.hpp` / `detail/IniConfig.hpp` |
 | 并发队列 / 无锁 SPSC 环形队列 | `include/bbcore/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
 | 无锁 MPSC 环形队列 | `include/bbcore/concurrency/MpscQueue.hpp` |
@@ -142,12 +149,13 @@ FetchContent 拉取（jsoncpp 1.9.5 / yaml-cpp 0.8.0）。
 | `bb-core-concurrency` | `BB::Core::concurrency` | `concurrency/*.hpp` | `stdx` |
 | `bb-core-cli` | `BB::Core::cli` | `cli/*.hpp` | `stdx` |
 | `bb-core-encoding` | `BB::Core::encoding` | `encoding/*.hpp` | `stdx` + `collections` |
+| `bb-core-fs` | `BB::Core::fs` | `fs/*.hpp` | `stdx` + `collections` |
 | `bb-core-config` | `BB::Core::config` | `config/*.hpp` | `stdx` + `common` + jsoncpp / yaml-cpp |
-| `bb-core` | `BB::Core` | 聚合（不含 config） | 上面六个 |
+| `bb-core` | `BB::Core` | 聚合（不含 config） | 上面七个 |
 
 - `CompilerFeatures.hpp` 归 `stdx`；`common` 是零依赖工具层；`collections`/`concurrency`/`cli`
   都依赖 `stdx`（SlotMap、队列用 `Optional`，CLI 用 `Any`/`Result`/`Config`）；
-  `config` 依赖 `stdx` + `common`。
+  `encoding`/`fs` 依赖 `stdx` + `collections`（`Bytes`/`BytesMut`），`config` 依赖 `stdx` + `common`。
 - `bb-core-tests`、`bb-core-benchmarks` 直接链接功能 target，不链聚合
   target——这样 include 路径或依赖漏了会在构建期暴露。
 - 新增组件时：`bb_core_add_component(<name>)` → 按真实 include 关系补
@@ -161,12 +169,12 @@ FetchContent 拉取（jsoncpp 1.9.5 / yaml-cpp 0.8.0）。
 `include/bbcore/**/*.hpp`（保留分组子目录）、`lib/cmake/bb-core/bb-coreConfig.cmake`：它由
 `cmake/bb-coreConfig.cmake.in` 加根 `CMakeLists.txt` 末尾的
 `install(EXPORT bb-coreTargets ...)` 生成，导出 `BB::Core`（聚合）
-以及按功能拆分的 `BB::Core::stdx`、`BB::Core::collections`、
-`BB::Core::concurrency`、`BB::Core::cli`。`CompilerFeatures.hpp` 归 `stdx`；
-`collections`/`concurrency`/`cli` 都依赖 `stdx`。
+以及按功能拆分的 `BB::Core::stdx`、`BB::Core::common`、`BB::Core::collections`、
+`BB::Core::concurrency`、`BB::Core::cli`、`BB::Core::encoding`、`BB::Core::fs`。`CompilerFeatures.hpp` 归 `stdx`；
+`collections`/`concurrency`/`cli` 都依赖 `stdx`，`encoding`/`fs` 还依赖 `collections`。
 **没有任何第三方运行时依赖**（纯 C++ 头）。**这条路径有验收工程**：
 `examples/consumer/`（独立工程，不在本树构建）就是用 `<prefix>` 做
-`CMAKE_PREFIX_PATH` 编译并加载 Bytes/SpscQueue，CI 每个 job 都跑一遍"安装 +
+`CMAKE_PREFIX_PATH` 编译并加载 Bytes/SpscQueue/fs，CI 每个 job 都跑一遍"安装 +
 消费"，改导出规则后要保证它仍然通过。
 
 ### Windows（Clang 19 + Ninja，已实测）
@@ -240,7 +248,7 @@ ctest --test-dir build --output-on-failure
   `OnceCellTest`、`CellTest`、`RefCellTest`、`LazyTest`、`BytesTest`、`BytesMutTest`、`BitFlagsTest`、
   `NonZeroTest`、`SmallVecTest`、`AtomicSharedPtrTest`、`ThreadTest`、`ScopedThreadTest`、`MutexTest`、`RwLockTest`、`StopTokenTest`、`SyncTest`、`SharedStrTest`、
   `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、`SpanTest`、`FunctionRefTest`、`VariantTest`、
-  `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`BinaryCodecTest`、`Base64HexTest`、`HashTest`、`ConfigParserTest`、
+  `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`BinaryCodecTest`、`Base64HexTest`、`HashTest`、`PathTest`、`FileSystemTest`、`ConfigParserTest`、
   `ConfigValueTest`、`ConfigSerdeTest`、`IniConfigTest`。
 - 改头（解析、队列、唤醒）**必须**跑测试；不要为了变绿去改测试语义，
   要么修实现，要么先说明测试断言本身错了。
