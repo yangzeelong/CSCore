@@ -20,6 +20,8 @@
 - `cli/`：**命令行解析**——`CommandParser` / `CommandOption<T>` / `CommandFlag`，
   同时提供 Python argparse 风格的 `addArgument` / `parseArgs` / `CommandArgs`；
   值转换走 `CommandValue<T>` 特化（整数、浮点、bool、string、vector，以及自定义类型）。
+- `encoding/`：**二进制编解码与哈希**——`ByteReader`/`ByteWriter`（显式大小端、LEB128/ZigZag Varint，
+  对接 `Bytes`/`BytesMut`）、`Base64`（标准/URL-safe）、`Hex`、`fnv1a32`/`fnv1a64`、`crc32`、`hashCombine`。
 - `config/`：**配置解析**——`ConfigParserFactory::create(ConfigType::Json/Yaml/Ini)`，jsoncpp /
   yaml-cpp 双实现可同时编入，INI 实现零依赖、始终内置；实现走 `IConfig` 接口 + `BB_CONFIG_REGISTER`
   注册宏，下游可注册自定义实现（`ConfigParserFactory::create("toml")`）；`ConfigValue<T>` 特化，
@@ -42,6 +44,7 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | `include/bbcore/collections/` | 通用容器（Bytes、SmallVec、IndexMap、SlotMap、BitSet） |
 | `include/bbcore/concurrency/` | 并发原语（ConcurrentQueue、SpscQueue、MpscQueue、AtomicSharedPtr、Thread/ScopedThread、Mutex/RwLock、StopToken、Latch/Barrier/CountingSemaphore） |
 | `include/bbcore/cli/` | 命令行解析（CommandParser、CommandOption&lt;T&gt;、CommandFlag、CommandValue&lt;T&gt;） |
+| `include/bbcore/encoding/` | 二进制编解码与哈希（BinaryCodec、Base64、Hex、Hash） |
 | `include/bbcore/config/` | 配置解析（ConfigParserFactory、IConfig、ConfigRegistry、ConfigSerde、ConfigTypes、ConfigValue、detail/ConfigParser、detail/KeyPath、detail/JsonConfig、detail/YamlConfig、detail/IniConfig） |
 | `tests/` | 单测（按组件分组：stdx/collections/concurrency/cli 自动编译进 `bb-core-tests`；config 走独立 target `bb-core-config-tests-custom/ini/json/yaml`） |
 | `benchmarks/` | Google Benchmark（同样按组件分组）+ `benchmark_main.cpp` |
@@ -69,6 +72,7 @@ yaml-cpp（`config/` 后端），都通过 `cmake/3rdparty/*.cmake` 的 FetchCon
 | SlotMap | `include/bbcore/collections/SlotMap.hpp` |
 | BitSet（动态位集） | `include/bbcore/collections/BitSet.hpp` |
 | 命令行解析 | `include/bbcore/cli/CommandParser.hpp` |
+| 二进制编解码与哈希 | `include/bbcore/encoding/BinaryCodec.hpp`、`Base64.hpp`、`Hex.hpp`、`Hash.hpp` |
 | 配置解析 | `include/bbcore/config/ConfigParserFactory.hpp`（对外入口）+ `IConfig.hpp`（配置接口）+ `ConfigRegistry.hpp`（注册表/宏）+ `ConfigSerde.hpp`（结构体注册宏）+ `ConfigTypes.hpp` / `ConfigValue.hpp` + `detail/ConfigParser.hpp`（内部 facade）/ `detail/KeyPath.hpp` / `detail/JsonConfig.hpp` / `detail/YamlConfig.hpp` / `detail/IniConfig.hpp` |
 | 并发队列 / 无锁 SPSC 环形队列 | `include/bbcore/concurrency/ConcurrentQueue.hpp` / `SpscQueue.hpp` |
 | 无锁 MPSC 环形队列 | `include/bbcore/concurrency/MpscQueue.hpp` |
@@ -135,8 +139,9 @@ FetchContent 拉取（jsoncpp 1.9.5 / yaml-cpp 0.8.0）。
 | `bb-core-collections` | `BB::Core::collections` | `collections/*.hpp` | `stdx` |
 | `bb-core-concurrency` | `BB::Core::concurrency` | `concurrency/*.hpp` | `stdx` |
 | `bb-core-cli` | `BB::Core::cli` | `cli/*.hpp` | `stdx` |
+| `bb-core-encoding` | `BB::Core::encoding` | `encoding/*.hpp` | `stdx` + `collections` |
 | `bb-core-config` | `BB::Core::config` | `config/*.hpp` | `stdx` + `common` + jsoncpp / yaml-cpp |
-| `bb-core` | `BB::Core` | 聚合（不含 config） | 上面五个 |
+| `bb-core` | `BB::Core` | 聚合（不含 config） | 上面六个 |
 
 - `CompilerFeatures.hpp` 归 `stdx`；`common` 是零依赖工具层；`collections`/`concurrency`/`cli`
   都依赖 `stdx`（SlotMap、队列用 `Optional`，CLI 用 `Any`/`Result`/`Config`）；
@@ -233,7 +238,7 @@ ctest --test-dir build --output-on-failure
   `OnceCellTest`、`CellTest`、`RefCellTest`、`LazyTest`、`BytesTest`、`BytesMutTest`、`BitFlagsTest`、
   `NonZeroTest`、`SmallVecTest`、`AtomicSharedPtrTest`、`ThreadTest`、`ScopedThreadTest`、`MutexTest`、`RwLockTest`、`StopTokenTest`、`SyncTest`、`SharedStrTest`、
   `IndexMapTest`、`SlotMapTest`、`BitSetTest`、`StringViewTest`、
-  `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`ConfigParserTest`、
+  `CommandParserTest`、`CommandValueTest`、`CommandArgsTest`、`BinaryCodecTest`、`Base64HexTest`、`HashTest`、`ConfigParserTest`、
   `ConfigValueTest`、`ConfigSerdeTest`、`IniConfigTest`。
 - 改头（解析、队列、唤醒）**必须**跑测试；不要为了变绿去改测试语义，
   要么修实现，要么先说明测试断言本身错了。

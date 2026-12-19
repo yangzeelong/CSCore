@@ -12,6 +12,7 @@ target_link_libraries(bb-core-benchmarks PRIVATE
     bb-core-stdx
     bb-core-collections
     bb-core-concurrency
+    bb-core-encoding
     benchmark::benchmark)
 
 add_test(NAME bb-core-benchmarks COMMAND bb-core-benchmarks)

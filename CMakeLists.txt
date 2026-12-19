@@ -64,14 +64,17 @@ bb_core_add_component(common)
 bb_core_add_component(collections)
 bb_core_add_component(concurrency)
 bb_core_add_component(cli)
+bb_core_add_component(encoding)
 bb_core_add_component(config)
 
 # Actual header dependencies: common is the dependency-free utility layer,
 # SlotMap uses Optional, the queues use Optional, the CLI parser uses
-# Any/Result/Config, and the config parser uses Result + common.
+# Any/Result/Config, encoding uses Result/StringView/Bytes, and the config
+# parser uses Result + common.
 target_link_libraries(bb-core-collections INTERFACE bb-core-stdx)
 target_link_libraries(bb-core-concurrency INTERFACE bb-core-stdx)
 target_link_libraries(bb-core-cli INTERFACE bb-core-stdx)
+target_link_libraries(bb-core-encoding INTERFACE bb-core-stdx bb-core-collections)
 target_link_libraries(bb-core-config INTERFACE bb-core-stdx bb-core-common)
 
 # Umbrella target: keeps BB::Core working for existing consumers.
@@ -84,6 +87,7 @@ target_link_libraries(bb-core INTERFACE
     bb-core-collections
     bb-core-concurrency
     bb-core-cli
+    bb-core-encoding
 )
 
 if(WITH_TESTING)
@@ -112,6 +116,7 @@ install(TARGETS
     bb-core-collections
     bb-core-concurrency
     bb-core-cli
+    bb-core-encoding
     EXPORT bb-coreTargets)
 
 # The config target is only meaningful when the component is enabled.
